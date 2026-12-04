@@ -1,0 +1,1 @@
+replace long dash in basefinder config

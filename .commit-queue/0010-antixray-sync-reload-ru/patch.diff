@@ -1,0 +1,32 @@
+diff --git a/src/main/java/dev/javaroot/antixray/AntiXray.java b/src/main/java/dev/javaroot/antixray/AntiXray.java
+index 7033c38..80c5707 100644
+--- a/src/main/java/dev/javaroot/antixray/AntiXray.java
++++ b/src/main/java/dev/javaroot/antixray/AntiXray.java
+@@ -60,7 +60,7 @@ public final class AntiXray extends JavaPlugin {
+         try {
+             this.db.init();
+         } catch (SQLException ex) {
+-            getLogger().log(Level.SEVERE, "Failed to initialize SQLite database", ex);
++            getLogger().log(Level.SEVERE, "Не удалось инициализировать базу данных SQLite", ex);
+             getServer().getPluginManager().disablePlugin(this);
+             return;
+         }
+@@ -109,9 +109,10 @@ public final class AntiXray extends JavaPlugin {
+ 
+         this.decay.start();
+         this.updSvc.start();
++        getLogger().info("AntiXray включён");
+     }
+ 
+-    public void reloadConfigs() {
++    public synchronized void reloadConfigs() {
+         this.cfg = Cfg.load(this);
+         this.msg = Msg.load(this);
+         StorCfg loadedStor = StorCfg.load(this);
+@@ -150,5 +151,6 @@ public final class AntiXray extends JavaPlugin {
+         if (db != null) {
+             db.close();
+         }
++        getLogger().info("AntiXray выключен");
+     }
+ }

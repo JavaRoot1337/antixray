@@ -1,0 +1,31 @@
+diff --git a/src/main/java/dev/javaroot/antixray/cfg/MatParse.java b/src/main/java/dev/javaroot/antixray/cfg/MatParse.java
+index ad43c4f..5e21aab 100644
+--- a/src/main/java/dev/javaroot/antixray/cfg/MatParse.java
++++ b/src/main/java/dev/javaroot/antixray/cfg/MatParse.java
+@@ -28,7 +28,7 @@ public final class MatParse {
+         Material mat = Material.matchMaterial(raw.trim().toUpperCase(Locale.ROOT));
+         if (mat == null || !isBlockMat(mat)) {
+             if (log != null) {
+-                log.warning("Unknown block '" + raw + "' in " + ctx);
++                log.warning("Неизвестный блок '" + raw + "' в " + ctx);
+             }
+             return fallback;
+         }
+@@ -41,7 +41,7 @@ public final class MatParse {
+         }
+         Material mat = Material.matchMaterial(raw.trim().toUpperCase(Locale.ROOT));
+         if (mat == null && log != null) {
+-            log.warning("Unknown material '" + raw + "' in " + ctx);
++            log.warning("Неизвестный материал '" + raw + "' в " + ctx);
+         }
+         return mat;
+     }
+@@ -99,7 +99,7 @@ public final class MatParse {
+             if (mat != null && isBlockMat(mat)) {
+                 out.add(mat);
+             } else if (log != null) {
+-                log.warning("Unknown block '" + raw + "' in " + ctx);
++                log.warning("Неизвестный блок '" + raw + "' в " + ctx);
+             }
+         }
+         return out.isEmpty() ? Set.of() : Collections.unmodifiableSet(out);
