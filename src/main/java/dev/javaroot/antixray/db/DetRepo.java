@@ -25,7 +25,7 @@ public final class DetRepo {
 
     private <T> T logFail(String action, Throwable ex, T fallback) {
         if (log != null) {
-            log.log(Level.WARNING, "Database error during " + action, ex);
+            log.log(Level.WARNING, "Ошибка базы данных при " + action, ex);
         }
         return fallback;
     }
