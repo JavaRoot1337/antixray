@@ -1,1 +1,0 @@
-fix quit save race and translate warning

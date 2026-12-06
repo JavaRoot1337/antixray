@@ -92,7 +92,7 @@ public final class SessList implements Listener {
             Thread.currentThread().interrupt();
         } catch (TimeoutException | ExecutionException ex) {
             if (log != null) {
-                log.log(Level.WARNING, "Timed out or failed while flushing player sessions", ex);
+                log.log(Level.WARNING, "Таймаут или ошибка сохранения сессий игроков", ex);
             }
         }
     }
@@ -133,9 +133,10 @@ public final class SessList implements Listener {
     public void onQuit(PlayerQuitEvent e) {
         UUID id = e.getPlayer().getUniqueId();
         trapMgr.clearPlayer(id, false);
-        Sess sess = sessions.remove(id);
+        Sess sess = sessions.get(id);
         if (sess != null) {
             save(sess);
+            sessions.remove(id, sess);
         }
     }
 
