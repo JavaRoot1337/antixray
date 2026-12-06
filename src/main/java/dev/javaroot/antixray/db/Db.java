@@ -37,12 +37,12 @@ public final class Db {
     public void init() throws SQLException {
         File parent = dbFile.getParentFile();
         if (parent != null && !parent.exists() && !parent.mkdirs()) {
-            throw new SQLException("Failed to create database directory: " + parent);
+            throw new SQLException("Не удалось создать папку базы данных: " + parent);
         }
         try {
             Class.forName("org.sqlite.JDBC");
         } catch (ClassNotFoundException ex) {
-            throw new SQLException("SQLite JDBC driver not found", ex);
+            throw new SQLException("Драйвер SQLite JDBC не найден", ex);
         }
 
         conn = DriverManager.getConnection("jdbc:sqlite:" + dbFile.getAbsolutePath());
@@ -131,11 +131,14 @@ public final class Db {
     }
 
     public <T> CompletableFuture<T> submit(SqlTask<T> task) {
+        if (exec.isShutdown()) {
+            return CompletableFuture.failedFuture(new IllegalStateException("База данных SQLite остановлена"));
+        }
         return CompletableFuture.supplyAsync(() -> {
             try {
                 return task.run(conn);
             } catch (SQLException ex) {
-                throw new IllegalStateException("SQLite query failed", ex);
+                throw new IllegalStateException("Ошибка запроса SQLite", ex);
             }
         }, exec);
     }
@@ -181,7 +184,7 @@ public final class Db {
                 conn.close();
             } catch (SQLException ex) {
                 if (log != null) {
-                    log.log(Level.WARNING, "Failed to close SQLite connection", ex);
+                    log.log(Level.WARNING, "Не удалось закрыть соединение SQLite", ex);
                 }
             }
         }
