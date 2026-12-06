@@ -51,7 +51,7 @@ public final class GhClient implements AutoCloseable {
             resp = http.send(req, HttpResponse.BodyHandlers.ofString());
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
-            return new FetchRes(null, "interrupted");
+            return new FetchRes(null, "прервано");
         } catch (IOException ex) {
             return new FetchRes(null, fmtErr(ex));
         }
@@ -61,7 +61,7 @@ public final class GhClient implements AutoCloseable {
         }
 
         RelInfo rel = parseRel(resp.body());
-        return rel != null ? new FetchRes(rel, null) : new FetchRes(null, "invalid response payload");
+        return rel != null ? new FetchRes(rel, null) : new FetchRes(null, "некорректный ответ API");
     }
 
     public HttpResponse<Path> download(String assetUrl, Path dst) throws IOException, InterruptedException {
@@ -160,6 +160,6 @@ public final class GhClient implements AutoCloseable {
 
     @Override
     public void close() {
-        http.close();
+        http.shutdownNow();
     }
 }
