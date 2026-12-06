@@ -37,7 +37,7 @@ public final class CfgMig {
         try {
             curTxt = Files.readString(file.toPath(), StandardCharsets.UTF_8);
         } catch (IOException ex) {
-            plug.getLogger().log(Level.WARNING, "Failed to read " + fileName + " for migration", ex);
+            plug.getLogger().log(Level.WARNING, "Не удалось прочитать " + fileName + " для миграции", ex);
             return;
         }
 
@@ -49,7 +49,7 @@ public final class CfgMig {
         try {
             Files.writeString(file.toPath(), merged, StandardCharsets.UTF_8);
         } catch (IOException ex) {
-            plug.getLogger().log(Level.WARNING, "Failed to save migrated " + fileName, ex);
+            plug.getLogger().log(Level.WARNING, "Не удалось сохранить обновлённый " + fileName, ex);
         }
     }
 
@@ -126,7 +126,7 @@ public final class CfgMig {
             }
             return new String(in.readAllBytes(), StandardCharsets.UTF_8);
         } catch (IOException ex) {
-            plug.getLogger().log(Level.WARNING, "Failed to read default resource " + fileName, ex);
+            plug.getLogger().log(Level.WARNING, "Не удалось прочитать ресурс по умолчанию " + fileName, ex);
             return null;
         }
     }
