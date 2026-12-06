@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "dev.javaroot.antixray"
-version = "1.0"
+version = "1.0.1"
 
 val targetJava = 25
 
