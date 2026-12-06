@@ -1,1 +1,0 @@
-synchronize reload and translate plugin logs
