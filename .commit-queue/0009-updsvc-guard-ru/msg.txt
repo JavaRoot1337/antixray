@@ -1,1 +1,0 @@
-guard update timer and translate logs
