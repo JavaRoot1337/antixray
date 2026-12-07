@@ -1,1 +1,0 @@
-update russian readme for 1.0.1

@@ -16,7 +16,7 @@
 .\gradlew.bat shadowJar
 ```
 
-Итоговый JAR: `build/libs/AntiXray-1.0.jar`.
+Итоговый JAR: `build/libs/AntiXray-1.0.1.jar`.
 
 ## Команды
 
@@ -47,8 +47,8 @@
 
 ## Конфигурация
 
-- `config.yml` — эвристики (`sharp-turn-to-ore`, `rapid-consecutive-veins`, `ore-ratio-window`, `darkness-mining`, `reaction-to-ore`), спад очков, фильтр пещер, фантомные ловушки, наказания, миры, SQLite `data.db`
-- `basefinder.yml` — пакетное скрытие замурованных хранилищ и спавнеров; см. [модуль BaseFinder](basefinderru.md)
-- `message.yml` — шаблоны алертов и ответы команд
+- `config.yml` - эвристики (`sharp-turn-to-ore`, `rapid-consecutive-veins`, `ore-ratio-window`, `darkness-mining`, `reaction-to-ore`), спад очков, фильтр пещер, фантомные ловушки, наказания, миры, SQLite `data.db`
+- `basefinder.yml` - пакетное скрытие замурованных хранилищ и спавнеров; см. [модуль BaseFinder](basefinderru.md)
+- `message.yml` - шаблоны алертов и ответы команд
 
-[English documentation](README.md)
+[История изменений](CHANGELOG.md) · [English documentation](README.md)
