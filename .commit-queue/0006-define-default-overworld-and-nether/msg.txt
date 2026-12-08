@@ -1,0 +1,1 @@
+define default overworld and nether ore sets

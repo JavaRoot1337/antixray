@@ -1,0 +1,1 @@
+add version compatibility adapter for 1.21 and 26

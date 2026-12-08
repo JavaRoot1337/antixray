@@ -1,0 +1,64 @@
+diff --git a/src/main/java/dev/javaroot/antixray/ore/cfg/OreCfg.java b/src/main/java/dev/javaroot/antixray/ore/cfg/OreCfg.java
+index 0ca730ec4287f68af998826c82e10f550158aeaa..79dff41e1cc01f7ab13abcc75ee0b9b634b0eda1 100644
+--- a/src/main/java/dev/javaroot/antixray/ore/cfg/OreCfg.java
++++ b/src/main/java/dev/javaroot/antixray/ore/cfg/OreCfg.java
+@@ -27,16 +27,46 @@ public record OreCfg(
+         Map<Material, Integer> fakeWeights
+ ) {
+     public static OreCfg load(FileConfiguration raw, Logger log) {
+-        ConfigurationSection sec = raw != null ? raw.getConfigurationSection("ore-hide") : null;
++        if (raw == null) {
++            return defaults();
++        }
++        ConfigurationSection sec = raw.getConfigurationSection("ore-hide");
+         if (sec == null) {
++            if (log != null) {
++                log.warning("Секция ore-hide отсутствует в config.yml, применены значения по умолчанию");
++            }
+             return defaults();
+         }
+         boolean enabled = sec.getBoolean("enabled", true);
+         int mode = sec.getInt("engine-mode", 1);
++        if (mode != 1 && mode != 2) {
++            if (log != null) {
++                log.warning("Некорректный ore-hide.engine-mode=" + mode + ", используется режим 1");
++            }
++            mode = 1;
++        }
+         int radius = sec.getInt("max-radius", 8);
++        if (radius < 1 || radius > 32) {
++            if (log != null) {
++                log.warning("Некорректный ore-hide.max-radius=" + radius + ", ограничено в пределах 1..32");
++            }
++            radius = Math.max(1, Math.min(32, radius));
++        }
+         long cooldown = sec.getLong("update-cooldown-ms", 120L);
++        if (cooldown < 0L) {
++            if (log != null) {
++                log.warning("Отрицательный ore-hide.update-cooldown-ms=" + cooldown + ", сброшено на 0");
++            }
++            cooldown = 0L;
++        }
+         int minY = sec.getInt("min-y", -64);
+         int maxY = sec.getInt("max-y", 319);
++        if (minY >= maxY) {
++            if (log != null) {
++                log.warning("Некорректный диапазон высоты ore-hide: min-y=" + minY + " >= max-y=" + maxY);
++            }
++            maxY = minY + 1;
++        }
+         boolean ignoreSpec = sec.getBoolean("ignore-spectator", false);
+         long salt = sec.getLong("fake-seed-salt", 0x9E3779B97F4A7C15L);
+ 
+@@ -50,6 +80,11 @@ public record OreCfg(
+         Set<Material> ores = sec.contains("hidden-ores")
+                 ? MatParse.parsePatterns(sec.getStringList("hidden-ores"), "ore-hide.hidden-ores", log)
+                 : defaultOres();
++        if (ores.isEmpty()) {
++            if (log != null) {
++                log.warning("Список ore-hide.hidden-ores пуст, скрытие руд не найдёт целей");
++            }
++        }
+ 
+         Map<Material, Integer> weights = parseWeights(sec.getConfigurationSection("fake-ores"), log);
+ 

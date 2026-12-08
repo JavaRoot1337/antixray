@@ -1,0 +1,1 @@
+update gitignore and readme for ore config

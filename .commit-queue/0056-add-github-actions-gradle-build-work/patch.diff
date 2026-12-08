@@ -1,0 +1,25 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+new file mode 100644
+index 0000000000000000000000000000000000000000..dca183e5adc61bed90763e3cce4529041733909c
+--- /dev/null
++++ b/.github/workflows/ci.yml
+@@ -0,0 +1,19 @@
++name: CI Build
++
++on:
++  push:
++    branches: [ main ]
++  pull_request:
++    branches: [ main ]
++
++jobs:
++  build:
++    runs-on: ubuntu-latest
++    steps:
++      - uses: actions/checkout@v4
++      - uses: actions/setup-java@v4
++        with:
++          distribution: temurin
++          java-version: 21
++      - uses: gradle/actions/setup-gradle@v4
++      - run: ./gradlew compileJava shadowJar

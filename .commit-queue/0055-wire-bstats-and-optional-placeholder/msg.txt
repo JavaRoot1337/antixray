@@ -1,0 +1,1 @@
+wire bstats and optional placeholderapi hook

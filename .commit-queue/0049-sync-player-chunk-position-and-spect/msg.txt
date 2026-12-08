@@ -1,0 +1,1 @@
+sync player chunk position and spectator mode

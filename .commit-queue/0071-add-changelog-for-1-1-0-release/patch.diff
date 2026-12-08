@@ -1,0 +1,22 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 2b3006e15477a3531936626f76636b5f29d23a70..f04d51e268d1f16a0d73cf2db0c039a5d2d344a6 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,3 +1,17 @@
++AntiXray 1.1.0 - Ore Obfuscation & Folia Support (Paper & Folia)
++
++[+] Added Mode 1 packet ore replacement (stone above Y=0, deepslate below Y=0, netherrack in Nether, end stone in End).
++[+] Added Mode 2 seeded pseudo-random fake ore generator with configurable weights and exposure exclusion.
++[+] Added block reveal on break, explosion, and piston events with chain-explosion cooldown and zero-ore skip.
++[+] Added chunk processing cache (OreCache), max-radius chunk limit, and nanosecond profiling (OreStats).
++[+] Added /ax toggle and /ax stats [reset] commands with tab completion and Russian messages.
++[+] Added PlaceholderAPI placeholders (%antixray_hidden%, %antixray_ms%, %antixray_chunks%, %antixray_mode%) and optional bStats hook.
++[+] Added McAdapter version parser and runtime Folia detection via RegionizedServer.
++[/] Updated Gradle build to Java 21, Paper 1.21.11 API (compatible with Paper/Folia 1.21+ and 26.x), and bStats relocation.
++[+] ver - 1.21 - 26.x (Paper / Folia, Java 21+)
++
++---
++
+ AntiXray 1.0.1 - Folia Shutdown & Log Localization (Folia & Paper)
+ 
+ [+] Added plugin-enabled and exception guards to Exec scheduler methods and UpdSvc timer.

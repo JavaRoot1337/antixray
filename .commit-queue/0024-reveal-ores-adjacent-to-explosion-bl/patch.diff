@@ -1,0 +1,49 @@
+diff --git a/src/main/java/dev/javaroot/antixray/ore/list/OreRevealList.java b/src/main/java/dev/javaroot/antixray/ore/list/OreRevealList.java
+index 4a4b843944595f9e05c82c2531086ab6c393887e..a140b8de67c6ccc3260e3632dd223e4e62c26c79 100644
+--- a/src/main/java/dev/javaroot/antixray/ore/list/OreRevealList.java
++++ b/src/main/java/dev/javaroot/antixray/ore/list/OreRevealList.java
+@@ -16,7 +16,10 @@ import org.bukkit.event.EventHandler;
+ import org.bukkit.event.EventPriority;
+ import org.bukkit.event.Listener;
+ import org.bukkit.event.block.BlockBreakEvent;
++import org.bukkit.event.block.BlockExplodeEvent;
++import org.bukkit.event.entity.EntityExplodeEvent;
+ 
++import java.util.List;
+ import java.util.function.Supplier;
+ 
+ public final class OreRevealList implements Listener {
+@@ -49,6 +52,33 @@ public final class OreRevealList implements Listener {
+         revealNeighbors(w, b.getX(), y, b.getZ(), cfg);
+     }
+ 
++    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
++    public void onEntityExplode(EntityExplodeEvent e) {
++        OreCfg cfg = cfgSup.get().ore();
++        World w = e.getLocation().getWorld();
++        if (cfg.enabled() && w != null && cfg.isWorldEnabled(w.getName())) {
++            revealExploded(w, e.blockList(), cfg);
++        }
++    }
++
++    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
++    public void onBlockExplode(BlockExplodeEvent e) {
++        OreCfg cfg = cfgSup.get().ore();
++        World w = e.getBlock().getWorld();
++        if (cfg.enabled() && cfg.isWorldEnabled(w.getName())) {
++            revealExploded(w, e.blockList(), cfg);
++        }
++    }
++
++    private void revealExploded(World w, List<Block> blocks, OreCfg cfg) {
++        for (Block b : blocks) {
++            int y = b.getY();
++            if (y >= cfg.minY() - 1 && y <= cfg.maxY() + 1) {
++                revealNeighbors(w, b.getX(), y, b.getZ(), cfg);
++            }
++        }
++    }
++
+     public static int[][] neighborOffsets() {
+         return Pos.DIRS;
+     }

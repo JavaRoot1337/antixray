@@ -1,0 +1,1 @@
+add stale chunk entry pruning to cache

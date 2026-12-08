@@ -1,0 +1,29 @@
+diff --git a/src/main/resources/message.yml b/src/main/resources/message.yml
+index 8545e5a61e6cff8672c42f8d9d5789820addbe5b..75ecc9ebfb9580229a025207985fc3285063952d 100644
+--- a/src/main/resources/message.yml
++++ b/src/main/resources/message.yml
+@@ -22,6 +22,15 @@ commands:
+   player-only: "%danger%ᴀxʀ %muted%│ %text%ᴋᴏᴍᴀʜдᴀ ᴛᴏльᴋᴏ для игᴘᴏᴋᴀ"
+   player-not-found: "%danger%ᴀxʀ %muted%│ %text%игᴘᴏᴋ %accent%%player% %text%ʜᴇ ʜᴀйдᴇʜ"
+   reloaded: "%success%ᴀxʀ %muted%│ %text%ᴋᴏʜфиг пᴇᴘᴇзᴀгᴘʏжᴇʜ"
++  toggle-enabled: "%success%ᴀxʀ %muted%│ %text%ᴄᴋᴘыᴛиᴇ ᴘʏд ʙᴋлючᴇʜᴏ"
++  toggle-disabled: "%muted%ᴀxʀ │ %text%ᴄᴋᴘыᴛиᴇ ᴘʏд ʙыᴋлючᴇʜᴏ"
++  stats-header: "%primary%│ %accent%ᴄᴛᴀᴛиᴄᴛиᴋᴀ %muted%· %text%ᴀɴᴛɪxʀᴀʏ"
++  stats-lines:
++    - "%primary%│ %muted%ᴄᴛᴀᴛʏᴄ › %accent%%state% %muted%(ᴘᴇжиᴍ %mode%)"
++    - "%primary%│ %muted%чᴀʜᴋᴏʙ › %accent%%chunks% %muted%· ʙ ᴋэшᴇ › %text%%cached%"
++    - "%primary%│ %muted%ᴄᴋᴘыᴛᴏ ᴘʏд › %warning%%hidden%"
++    - "%primary%│ %muted%ᴄᴘᴇдʜᴇᴇ ʙᴘᴇᴍя › %success%%ms% мᴄ"
++  stats-reset: "%success%ᴀxʀ %muted%│ %text%ᴄᴛᴀᴛиᴄᴛиᴋᴀ ᴄбᴘᴏшᴇʜᴀ"
+   alerts-enabled: "%success%ᴀxʀ %muted%│ %text%ᴀлᴇᴘᴛы ʙᴋлючᴇʜы"
+   alerts-disabled: "%muted%ᴀxʀ │ %text%ᴀлᴇᴘᴛы ʙыᴋлючᴇʜы"
+   reset-done: "%success%ᴀxʀ %muted%│ %text%пᴘᴏфиль %accent%%player% %text%ᴄбᴘᴏшᴇʜ"
+@@ -49,6 +58,8 @@ commands:
+   help:
+     - "%primary%│ %accent%ᴀɴᴛɪxʀᴀʏ %muted%· ᴋᴏᴍᴀʜды"
+     - "%primary%│ %primary%/ax reload %muted%- пᴇᴘᴇзᴀгᴘʏзиᴛь ᴋᴏʜфиг"
++    - "%primary%│ %primary%/ax toggle %muted%- ʙᴋл/ʙыᴋл ᴄᴋᴘыᴛиᴇ ᴘʏд"
++    - "%primary%│ %primary%/ax stats [reset] %muted%- ᴄᴛᴀᴛиᴄᴛиᴋᴀ ᴏбфʏᴄᴋᴀции"
+     - "%primary%│ %primary%/ax alerts %muted%- ʙᴋл/ʙыᴋл ᴀлᴇᴘᴛы"
+     - "%primary%│ %primary%/ax check %accent%<игᴘᴏᴋ> %muted%- ᴄᴛᴀᴛʏᴄ игᴘᴏᴋᴀ"
+     - "%primary%│ %primary%/ax spawn %accent%<игᴘᴏᴋ> %muted%- зᴀᴄпᴀʙʜиᴛь лᴏʙʏшᴋʏ"

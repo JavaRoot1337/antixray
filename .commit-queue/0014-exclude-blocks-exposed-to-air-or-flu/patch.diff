@@ -1,0 +1,69 @@
+diff --git a/src/main/java/dev/javaroot/antixray/ore/mask/OrePal.java b/src/main/java/dev/javaroot/antixray/ore/mask/OrePal.java
+index 25cd1acbfb4ccff0f07786a78f5f2a4a9073baff..f3ec7516ebbe5f7cd228c0c0002c674a2a952bbc 100644
+--- a/src/main/java/dev/javaroot/antixray/ore/mask/OrePal.java
++++ b/src/main/java/dev/javaroot/antixray/ore/mask/OrePal.java
+@@ -98,20 +98,27 @@ public final class OrePal {
+ 
+         boolean[] oreIds = new boolean[maxId + 1];
+         boolean[] occIds = new boolean[maxId + 1];
++        boolean[] fluidOrAirIds = new boolean[maxId + 1];
++        fluidOrAirIds[0] = true;
+         for (int id = 1; id <= maxId; id++) {
+             StateType type = WrappedBlockState.getByGlobalId(ver, id, false).getType();
+-            if (type == StateTypes.AIR) {
++            if (type == StateTypes.AIR || type == StateTypes.CAVE_AIR || type == StateTypes.VOID_AIR
++                    || type == StateTypes.WATER || type == StateTypes.LAVA) {
++                fluidOrAirIds[id] = true;
+                 continue;
+             }
+             oreIds[id] = ores.contains(type);
+             occIds[id] = occSet.contains(type);
++            if (!occIds[id]) {
++                fluidOrAirIds[id] = true;
++            }
+         }
+ 
+         int stoneId = defaultId(ver, StateTypes.STONE);
+         int deepslateId = defaultId(ver, StateTypes.DEEPSLATE);
+         int netherId = defaultId(ver, StateTypes.NETHERRACK);
+         int endId = defaultId(ver, StateTypes.END_STONE);
+-        return new Table(ver, oreIds, occIds, stoneId, deepslateId, netherId, endId);
++        return new Table(ver, oreIds, occIds, fluidOrAirIds, stoneId, deepslateId, netherId, endId);
+     }
+ 
+     private static int defaultId(ClientVersion ver, StateType type) {
+@@ -123,6 +130,7 @@ public final class OrePal {
+         private final ClientVersion ver;
+         private final boolean[] oreIds;
+         private final boolean[] occIds;
++        private final boolean[] openIds;
+         private final int stoneId;
+         private final int deepslateId;
+         private final int netherrackId;
+@@ -132,6 +140,7 @@ public final class OrePal {
+                 ClientVersion ver,
+                 boolean[] oreIds,
+                 boolean[] occIds,
++                boolean[] openIds,
+                 int stoneId,
+                 int deepslateId,
+                 int netherrackId,
+@@ -140,6 +149,7 @@ public final class OrePal {
+             this.ver = ver;
+             this.oreIds = oreIds;
+             this.occIds = occIds;
++            this.openIds = openIds;
+             this.stoneId = stoneId;
+             this.deepslateId = deepslateId;
+             this.netherrackId = netherrackId;
+@@ -158,6 +168,10 @@ public final class OrePal {
+             return id > 0 && id < occIds.length && occIds[id];
+         }
+ 
++        public boolean isOpen(int id) {
++            return id <= 0 || id >= openIds.length || openIds[id];
++        }
++
+         public int stoneId() {
+             return stoneId;
+         }

@@ -1,0 +1,35 @@
+diff --git a/src/main/resources/config.yml b/src/main/resources/config.yml
+index 1c54a0c62122fa0185c86423188b768f74bc9dbb..612cca627ccd4e42c3e5b6ec6d7589cb20bcef81 100644
+--- a/src/main/resources/config.yml
++++ b/src/main/resources/config.yml
+@@ -161,10 +161,22 @@ ore-hide: # пакетное скрытие руд в чанках
+   min-y: -64 # нижняя граница скрытия по y
+   max-y: 319 # верхняя граница скрытия по y
+   ignore-spectator: false # не скрывать руды в режиме наблюдателя
++  fake-seed-salt: 7046029254386353131 # соль генератора фейковых руд
+   world-mode: "WHITELIST" # режим списка миров (whitelist / blacklist)
+   worlds: # список миров для world-mode
+     - world
+     - world_nether
++  fake-ores: # веса фейковых руд в режиме 2
++    COAL_ORE: 30
++    IRON_ORE: 25
++    GOLD_ORE: 12
++    REDSTONE_ORE: 15
++    LAPIS_ORE: 8
++    DIAMOND_ORE: 7
++    EMERALD_ORE: 3
++    NETHER_GOLD_ORE: 50
++    NETHER_QUARTZ_ORE: 45
++    ANCIENT_DEBRIS: 5
+   hidden-ores: # скрываемые руды
+     - COAL_ORE
+     - DEEPSLATE_COAL_ORE
+@@ -185,3 +197,7 @@ ore-hide: # пакетное скрытие руд в чанках
+     - NETHER_GOLD_ORE
+     - NETHER_QUARTZ_ORE
+     - ANCIENT_DEBRIS
++
++metrics: # статистика bstats
++  enabled: true # отправлять анонимную статистику
++  service-id: 0 # id плагина на bstats (0 - не запускать)

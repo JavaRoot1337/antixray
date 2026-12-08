@@ -1,0 +1,1 @@
+clear player ore cache on quit

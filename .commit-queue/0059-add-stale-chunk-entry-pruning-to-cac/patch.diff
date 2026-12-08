@@ -1,0 +1,34 @@
+diff --git a/src/main/java/dev/javaroot/antixray/ore/mask/OreCache.java b/src/main/java/dev/javaroot/antixray/ore/mask/OreCache.java
+index 4819da774afbfa8ae5b39f199f4ea52501344884..863c364b5ebd5fd39085700b355d927206719c88 100644
+--- a/src/main/java/dev/javaroot/antixray/ore/mask/OreCache.java
++++ b/src/main/java/dev/javaroot/antixray/ore/mask/OreCache.java
+@@ -93,6 +93,29 @@ public final class OreCache {
+         }
+     }
+ 
++    public int pruneOlderThan(long maxAgeMs) {
++        if (maxAgeMs <= 0L) {
++            return 0;
++        }
++        long cutoff = System.currentTimeMillis() - maxAgeMs;
++        int removed = 0;
++        var wIt = worldChunks.entrySet().iterator();
++        while (wIt.hasNext()) {
++            Map<Long, ChunkEntry> wMap = wIt.next().getValue();
++            var cIt = wMap.entrySet().iterator();
++            while (cIt.hasNext()) {
++                if (cIt.next().getValue().maskedAtMs() < cutoff) {
++                    cIt.remove();
++                    removed++;
++                }
++            }
++            if (wMap.isEmpty()) {
++                wIt.remove();
++            }
++        }
++        return removed;
++    }
++
+     public void clearAll() {
+         worldChunks.clear();
+         playerChunks.clear();

@@ -1,0 +1,72 @@
+diff --git a/src/main/java/dev/javaroot/antixray/ore/list/OreRevealList.java b/src/main/java/dev/javaroot/antixray/ore/list/OreRevealList.java
+index 572e3941b7b17d2a8ab4e0a088110cb339ba54e3..6822062de700b5db55a0295b52277faf84ad29e0 100644
+--- a/src/main/java/dev/javaroot/antixray/ore/list/OreRevealList.java
++++ b/src/main/java/dev/javaroot/antixray/ore/list/OreRevealList.java
+@@ -15,6 +15,7 @@ import org.bukkit.Location;
+ import org.bukkit.Material;
+ import org.bukkit.World;
+ import org.bukkit.block.Block;
++import org.bukkit.block.BlockFace;
+ import org.bukkit.block.data.BlockData;
+ import org.bukkit.entity.Player;
+ import org.bukkit.event.EventHandler;
+@@ -22,6 +23,8 @@ import org.bukkit.event.EventPriority;
+ import org.bukkit.event.Listener;
+ import org.bukkit.event.block.BlockBreakEvent;
+ import org.bukkit.event.block.BlockExplodeEvent;
++import org.bukkit.event.block.BlockPistonExtendEvent;
++import org.bukkit.event.block.BlockPistonRetractEvent;
+ import org.bukkit.event.entity.EntityExplodeEvent;
+ 
+ import java.util.HashSet;
+@@ -80,6 +83,32 @@ public final class OreRevealList implements Listener {
+         }
+     }
+ 
++    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
++    public void onPistonExtend(BlockPistonExtendEvent e) {
++        OreCfg cfg = cfgSup.get().ore();
++        World w = e.getBlock().getWorld();
++        if (cfg.enabled() && cfg.isWorldEnabled(w.getName())) {
++            revealPiston(w, e.getBlocks(), e.getDirection(), cfg);
++        }
++    }
++
++    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
++    public void onPistonRetract(BlockPistonRetractEvent e) {
++        OreCfg cfg = cfgSup.get().ore();
++        World w = e.getBlock().getWorld();
++        if (cfg.enabled() && cfg.isWorldEnabled(w.getName())) {
++            revealPiston(w, e.getBlocks(), e.getDirection(), cfg);
++        }
++    }
++
++    private void revealPiston(World w, List<Block> blocks, BlockFace dir, OreCfg cfg) {
++        for (Block b : blocks) {
++            revealNeighbors(w, b.getX(), b.getY(), b.getZ(), cfg);
++            Block moved = b.getRelative(dir);
++            revealNeighbors(w, moved.getX(), moved.getY(), moved.getZ(), cfg);
++        }
++    }
++
+     private void revealExploded(World w, List<Block> blocks, OreCfg cfg) {
+         if (blocks.isEmpty()) {
+             return;
+@@ -176,16 +205,7 @@ public final class OreRevealList implements Listener {
+             if (ny < wMin || ny >= wMax || ny < cfg.minY() || ny > cfg.maxY()) {
+                 continue;
+             }
+-            exec.runRegionOwned(w, nx >> 4, nz >> 4, () -> {
+-                if (!w.isChunkLoaded(nx >> 4, nz >> 4)) {
+-                    return;
+-                }
+-                Block nb = w.getBlockAt(nx, ny, nz);
+-                if (!needsReveal(nb.getType(), cfg)) {
+-                    return;
+-                }
+-                sendRealBlock(w, nb, cfg.maxRadius());
+-            });
++            revealSingle(w, nx, ny, nz, cfg);
+         }
+     }
+ 

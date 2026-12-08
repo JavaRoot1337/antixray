@@ -1,0 +1,34 @@
+diff --git a/build.gradle.kts b/build.gradle.kts
+index 020f877f319dae0d868d300f9adfd917c36b849d..08e8924aac75731dda0905c71e984e4f533e7506 100644
+--- a/build.gradle.kts
++++ b/build.gradle.kts
+@@ -16,16 +16,20 @@ repositories {
+     mavenCentral()
+     maven("https://repo.papermc.io/repository/maven-public/")
+     maven("https://repo.codemc.io/repository/maven-releases/")
++    maven("https://repo.extendedclip.com/releases/")
+ }
+ 
+ dependencies {
+     compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
+     compileOnly("com.github.retrooper:packetevents-spigot:2.14.0")
++    compileOnly("me.clip:placeholderapi:2.11.6")
+ 
+     implementation("org.xerial:sqlite-jdbc:3.54.1.0")
++    implementation("org.bstats:bstats-bukkit:3.2.1")
+ 
+     testImplementation("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
+     testImplementation("com.github.retrooper:packetevents-spigot:2.14.0")
++    testImplementation("me.clip:placeholderapi:2.11.6")
+     testImplementation("org.junit.jupiter:junit-jupiter:5.12.1")
+     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+ }
+@@ -56,7 +60,7 @@ tasks {
+ 
+     shadowJar {
+         archiveClassifier.set("")
+-        // sqlite-jdbc contains native JNI bindings tied to org.sqlite package names
++        relocate("org.bstats", "dev.javaroot.antixray.libs.bstats")
+         exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA")
+     }
+ 

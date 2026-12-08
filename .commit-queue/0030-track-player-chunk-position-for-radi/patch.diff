@@ -1,0 +1,37 @@
+diff --git a/src/main/java/dev/javaroot/antixray/sess/Sess.java b/src/main/java/dev/javaroot/antixray/sess/Sess.java
+index afd6c6f47e3bd2763ec618bf179553ee62cefa12..873217a719bb6d553e3a680aa849f3ab7e0577cd 100644
+--- a/src/main/java/dev/javaroot/antixray/sess/Sess.java
++++ b/src/main/java/dev/javaroot/antixray/sess/Sess.java
+@@ -16,6 +16,9 @@ public final class Sess {
+     private volatile String user;
+     private volatile String curWorld;
+     private volatile GameMode gameMode = GameMode.SURVIVAL;
++    private volatile int chunkX;
++    private volatile int chunkZ;
++    private volatile boolean chunkKnown;
+ 
+     private final SusState sus = new SusState();
+     private final TrapState traps = new TrapState();
+@@ -33,6 +36,22 @@ public final class Sess {
+     public void setUser(String user) { this.user = user; }
+     public String curWorld() { return curWorld; }
+     public GameMode gameMode() { return gameMode; }
++    public int chunkX() { return chunkX; }
++    public int chunkZ() { return chunkZ; }
++    public boolean hasChunkPos() { return chunkKnown; }
++
++    public void setChunkPos(int cx, int cz) {
++        this.chunkX = cx;
++        this.chunkZ = cz;
++        this.chunkKnown = true;
++    }
++
++    public boolean isWithinRadius(int cx, int cz, int maxRadius) {
++        if (!chunkKnown || maxRadius <= 0) {
++            return true;
++        }
++        return Math.abs(cx - chunkX) <= maxRadius && Math.abs(cz - chunkZ) <= maxRadius;
++    }
+ 
+     public void setGameMode(GameMode gameMode) {
+         if (gameMode != null) {

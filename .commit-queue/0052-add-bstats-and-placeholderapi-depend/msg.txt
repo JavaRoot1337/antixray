@@ -1,0 +1,1 @@
+add bstats and placeholderapi dependencies

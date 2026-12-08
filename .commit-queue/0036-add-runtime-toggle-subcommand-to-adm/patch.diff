@@ -1,0 +1,81 @@
+diff --git a/src/main/java/dev/javaroot/antixray/cmd/sub/AdminSub.java b/src/main/java/dev/javaroot/antixray/cmd/sub/AdminSub.java
+index 2c48f0ed566ef8981286caf330d4e1e37e1e0448..9d2617caa42abc86ebad9a6e84a09b9f1e2d7e22 100644
+--- a/src/main/java/dev/javaroot/antixray/cmd/sub/AdminSub.java
++++ b/src/main/java/dev/javaroot/antixray/cmd/sub/AdminSub.java
+@@ -1,5 +1,8 @@
+ package dev.javaroot.antixray.cmd.sub;
+ 
++import dev.javaroot.antixray.cfg.Cfg;
++import dev.javaroot.antixray.ore.OreStats;
++import dev.javaroot.antixray.ore.mask.OreCache;
+ import dev.javaroot.antixray.plat.sched.Exec;
+ import dev.javaroot.antixray.plat.txt.Msg;
+ import dev.javaroot.antixray.pun.PunSvc;
+@@ -19,6 +22,7 @@ import java.util.function.Supplier;
+ public final class AdminSub {
+ 
+     public static final String PERM_ADMIN = "antixray.admin";
++    public static final String PERM_STATS = "antixray.stats";
+     public static final String PERM_UPDATE = "antixray.update";
+ 
+     private final Supplier<Msg> msgSup;
+@@ -30,6 +34,9 @@ public final class AdminSub {
+     private final UpdSvc updSvc;
+     private final File plugJar;
+     private final File updDir;
++    private final Supplier<Cfg> cfgSup;
++    private final OreStats oreStats;
++    private final OreCache oreCache;
+ 
+     public AdminSub(
+             Supplier<Msg> msgSup,
+@@ -41,6 +48,23 @@ public final class AdminSub {
+             UpdSvc updSvc,
+             File plugJar,
+             File updDir
++    ) {
++        this(msgSup, reloadAct, sessList, trapMgr, repo, exec, updSvc, plugJar, updDir, null, new OreStats(), null);
++    }
++
++    public AdminSub(
++            Supplier<Msg> msgSup,
++            Runnable reloadAct,
++            SessList sessList,
++            TrapMgr trapMgr,
++            DetRepo repo,
++            Exec exec,
++            UpdSvc updSvc,
++            File plugJar,
++            File updDir,
++            Supplier<Cfg> cfgSup,
++            OreStats oreStats,
++            OreCache oreCache
+     ) {
+         this.msgSup = msgSup;
+         this.reloadAct = reloadAct;
+@@ -51,6 +75,9 @@ public final class AdminSub {
+         this.updSvc = updSvc;
+         this.plugJar = plugJar;
+         this.updDir = updDir;
++        this.cfgSup = cfgSup;
++        this.oreStats = oreStats;
++        this.oreCache = oreCache;
+     }
+ 
+     public void reload(CommandSender snd, Msg msg) {
+@@ -63,6 +90,15 @@ public final class AdminSub {
+         latest.send(snd, latest.reloaded());
+     }
+ 
++    public void toggle(CommandSender snd, Msg msg) {
++        if (!snd.hasPermission(PERM_ADMIN)) {
++            msg.send(snd, msg.noPerm());
++            return;
++        }
++        boolean enabled = oreStats.toggle();
++        msg.send(snd, enabled ? msg.toggleOn() : msg.toggleOff());
++    }
++
+     public void alerts(CommandSender snd, Msg msg) {
+         if (!snd.hasPermission(PunSvc.PERM_ALERTS)) {
+             msg.send(snd, msg.noPerm());

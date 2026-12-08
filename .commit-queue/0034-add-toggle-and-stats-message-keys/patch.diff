@@ -1,0 +1,40 @@
+diff --git a/src/main/java/dev/javaroot/antixray/plat/txt/Msg.java b/src/main/java/dev/javaroot/antixray/plat/txt/Msg.java
+index a831328739a7f30e515c409cf297ccf4a6ca89c7..4b03f6d82ef063a2e38636093a46a70c6f7e3552 100644
+--- a/src/main/java/dev/javaroot/antixray/plat/txt/Msg.java
++++ b/src/main/java/dev/javaroot/antixray/plat/txt/Msg.java
+@@ -26,6 +26,11 @@ public final class Msg {
+     private final String playerOnly;
+     private final String notFound;
+     private final String reloaded;
++    private final String toggleOn;
++    private final String toggleOff;
++    private final String statsHdr;
++    private final List<String> statsLines;
++    private final String statsReset;
+     private final String alertsOn;
+     private final String alertsOff;
+     private final String resetDone;
+@@ -59,6 +64,11 @@ public final class Msg {
+         this.playerOnly = cfg.getString("commands.player-only", "%danger%Команда только для игрока.");
+         this.notFound = cfg.getString("commands.player-not-found", "%danger%Игрок %player% не найден.");
+         this.reloaded = cfg.getString("commands.reloaded", "%success%Конфиги перезагружены.");
++        this.toggleOn = cfg.getString("commands.toggle-enabled", "%success%Скрытие руд включено.");
++        this.toggleOff = cfg.getString("commands.toggle-disabled", "%muted%Скрытие руд выключено.");
++        this.statsHdr = cfg.getString("commands.stats-header", "%primary%│ %accent%Статистика AntiXray");
++        this.statsLines = List.copyOf(cfg.getStringList("commands.stats-lines"));
++        this.statsReset = cfg.getString("commands.stats-reset", "%success%Статистика сброшена.");
+         this.alertsOn = cfg.getString("commands.alerts-enabled", "%success%Алерты включены.");
+         this.alertsOff = cfg.getString("commands.alerts-disabled", "%muted%Алерты выключены.");
+         this.resetDone = cfg.getString("commands.reset-done", "%success%Данные %accent%%player% %success%сброшены.");
+@@ -124,6 +134,11 @@ public final class Msg {
+     public String playerOnly() { return playerOnly; }
+     public String notFound() { return notFound; }
+     public String reloaded() { return reloaded; }
++    public String toggleOn() { return toggleOn; }
++    public String toggleOff() { return toggleOff; }
++    public String statsHdr() { return statsHdr; }
++    public List<String> statsLines() { return statsLines; }
++    public String statsReset() { return statsReset; }
+     public String alertsOn() { return alertsOn; }
+     public String alertsOff() { return alertsOff; }
+     public String resetDone() { return resetDone; }

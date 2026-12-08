@@ -1,0 +1,13 @@
+diff --git a/src/main/resources/paper-plugin.yml b/src/main/resources/paper-plugin.yml
+index bb3011a168c21eca447c9d8566ebaa1712e5f209..ca981c03e88c3061d51546a0e9fe582876332575 100644
+--- a/src/main/resources/paper-plugin.yml
++++ b/src/main/resources/paper-plugin.yml
+@@ -14,6 +14,8 @@ dependencies:
+ permissions:
+   antixray.admin:
+     default: op
++  antixray.stats:
++    default: op
+   antixray.alerts:
+     default: op
+   antixray.check:

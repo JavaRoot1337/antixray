@@ -1,0 +1,17 @@
+diff --git a/src/main/java/dev/javaroot/antixray/pkt/PktHook.java b/src/main/java/dev/javaroot/antixray/pkt/PktHook.java
+index f3f8125865a9892f920cd1a6b678ede7cf765bb1..68c9a5838b14c65d8361f379832fe33febde7fc8 100644
+--- a/src/main/java/dev/javaroot/antixray/pkt/PktHook.java
++++ b/src/main/java/dev/javaroot/antixray/pkt/PktHook.java
+@@ -41,6 +41,12 @@ public final class PktHook {
+         );
+     }
+ 
++    public void addListener(PacketListenerCommon list) {
++        if (list != null) {
++            reg.add(PacketEvents.getAPI().getEventManager().registerListener(list));
++        }
++    }
++
+     public void register() {
+         var em = PacketEvents.getAPI().getEventManager();
+         for (PacketListenerCommon list : lists) {

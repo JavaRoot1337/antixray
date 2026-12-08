@@ -1,0 +1,1 @@
+precompute material flags for hot loop lookup

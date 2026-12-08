@@ -1,0 +1,23 @@
+diff --git a/src/main/resources/message.yml b/src/main/resources/message.yml
+index 75ecc9ebfb9580229a025207985fc3285063952d..7f7fbd7ba9c151ecddbf08f79154a08ed9684627 100644
+--- a/src/main/resources/message.yml
++++ b/src/main/resources/message.yml
+@@ -68,8 +68,16 @@ commands:
+     - "%primary%│ %primary%/ax update %muted%- ᴏбʜᴏʙиᴛь плᴀгиʜ ᴄ github"
+ 
+ ore-names:
++  COAL_ORE: "ʏгᴏльʜᴀя ᴘʏдᴀ"
++  DEEPSLATE_COAL_ORE: "глʏбиʜʜᴀя ʏгᴏльʜᴀя ᴘʏдᴀ"
++  IRON_ORE: "жᴇлᴇзʜᴀя ᴘʏдᴀ"
++  DEEPSLATE_IRON_ORE: "глʏбиʜʜᴀя жᴇлᴇзʜᴀя ᴘʏдᴀ"
++  COPPER_ORE: "ᴍᴇдʜᴀя ᴘʏдᴀ"
++  DEEPSLATE_COPPER_ORE: "глʏбиʜʜᴀя ᴍᴇдʜᴀя ᴘʏдᴀ"
++  GOLD_ORE: "зᴏлᴏᴛᴀя ᴘʏдᴀ"
++  DEEPSLATE_GOLD_ORE: "глʏбиʜʜᴀя зᴏлᴏᴛᴀя ᴘʏдᴀ"
+   DIAMOND_ORE: "ᴀлᴍᴀзʜᴀя ᴘʏдᴀ"
+   DEEPSLATE_DIAMOND_ORE: "глʏбиʜʜᴀя ᴀлᴍᴀзʜᴀя ᴘʏдᴀ"
+   EMERALD_ORE: "изʏᴍᴘʏдʜᴀя ᴘʏдᴀ"
+   DEEPSLATE_EMERALD_ORE: "глʏбиʜʜᴀя изʏᴍᴘʏдʜᴀя ᴘʏдᴀ"
+-  ANCIENT_DEBRIS: "дᴘᴇʙʜиᴇ ᴏблᴏᴍᴋи"
+\ No newline at end of file
++  ANCIENT_DEBRIS: "дᴘᴇʙʜиᴇ ᴏблᴏᴍᴋи"

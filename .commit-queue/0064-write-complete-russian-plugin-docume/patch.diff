@@ -1,0 +1,87 @@
+diff --git a/READMERU.md b/READMERU.md
+index 6a262a48d7851c44f34f5cee058e02f9c2ec13e4..998092c51b50fdcb5d80968e21a8075694e8be4a 100644
+--- a/READMERU.md
++++ b/READMERU.md
+@@ -1,14 +1,15 @@
+ # AntiXray
+ 
+-Эвристический анти-X-Ray с пакетными фантомными рудами и защитой от StorageESP/BaseFinder для Folia `26.2+`.
++Пакетное скрытие руд (режимы 1 и 2), эвристический анти-X-Ray, фантомные ловушки и маскировка хранилищ от StorageESP/BaseFinder для Paper и Folia.
+ 
+ ## Совместимость
+ 
+ | Параметр | Значение |
+ | --- | --- |
+-| Ядро | Folia, Paper (`api-version: '26.2'`, `folia-supported: true`) |
+-| Java | `25+` |
++| Ядро | Paper, Folia (`api-version: '1.21'`, `folia-supported: true`, `1.21.11` - `26.x`) |
++| Java | `21+` |
+ | Обязательно | `packetevents` |
++| Опционально | `PlaceholderAPI`, `bStats` |
+ 
+ ## Сборка
+ 
+@@ -16,7 +17,12 @@
+ .\gradlew.bat shadowJar
+ ```
+ 
+-Итоговый JAR: `build/libs/AntiXray-1.0.1.jar`.
++Итоговый JAR: `build/libs/AntiXray-1.1.0.jar`.
++
++## Режимы скрытия руд
++
++- `engine-mode: 1` - заменяет замурованные руды на `STONE` (`Y >= 0`), `DEEPSLATE` (`Y < 0`), `NETHERRACK` (Незер) или `END_STONE` (Энд)
++- `engine-mode: 2` - подменяет скрытые от игрока блоки псевдослучайными фейковыми рудами по сиду мира и координатам, не затрагивая открытые к воздуху, воде или лаве блоки
+ 
+ ## Команды
+ 
+@@ -25,6 +31,8 @@
+ | Команда | Действие | Право |
+ | --- | --- | --- |
+ | `/ax reload` | Перезагрузить `config.yml`, `basefinder.yml`, `message.yml` | `antixray.admin` |
++| `/ax toggle` | Вкл/выкл пакетное скрытие руд на лету | `antixray.admin` |
++| `/ax stats [reset]` | Показать или сбросить статистику чанков и время (мс) | `antixray.stats` / `antixray.admin` |
+ | `/ax alerts` | Вкл/выкл алерты для модератора | `antixray.alerts` |
+ | `/ax check <игрок>` | Показать уровень подозрения и счётчики | `antixray.check` |
+ | `/ax spawn <игрок> [руда]` | Заспавнить фантомную жилу рядом с игроком | `antixray.spawn` |
+@@ -36,19 +44,36 @@
+ 
+ | Право | Назначение | По умолчанию |
+ | --- | --- | --- |
+-| `antixray.admin` | Админ-команды и сброс профилей | op |
++| `antixray.admin` | Админ-команды, toggle, сброс | op |
++| `antixray.stats` | Просмотр `/ax stats` | op |
+ | `antixray.alerts` | Получение и переключение алертов | op |
+ | `antixray.check` | Команды `/ax check` и `/ax history` | op |
+ | `antixray.spawn` | Ручной спавн ловушки `/ax spawn` | op |
+-| `antixray.bypass` | Обход X-Ray проверок | false |
++| `antixray.bypass` | Обход скрытия руд и X-Ray проверок | false |
+ | `antixray.storage.bypass` | Обход скрытия сундуков и спавнеров | false |
+ | `antixray.storage.view` | Просмотр скрытых блоков в spectator | op |
+ | `antixray.update` | Уведомления и `/ax update` | op |
+ 
++## Плейсхолдеры
++
++Требуется `PlaceholderAPI`:
++
++- `%antixray_hidden%` - количество скрытых руд
++- `%antixray_ms%` - среднее время обработки чанка (мс)
++- `%antixray_chunks%` - число обработанных чанков
++- `%antixray_mode%` - текущий `engine-mode` (`1` или `2`)
++
+ ## Конфигурация
+ 
+-- `config.yml` - эвристики (`sharp-turn-to-ore`, `rapid-consecutive-veins`, `ore-ratio-window`, `darkness-mining`, `reaction-to-ore`), спад очков, фильтр пещер, фантомные ловушки, наказания, миры, SQLite `data.db`
++- `config.yml` - секция `ore-hide` (режим, радиус чанков, кулдаун взрывов, границы Y, белый/чёрный список миров, веса фейковых руд), эвристики, ловушки, наказания, `metrics`
+ - `basefinder.yml` - пакетное скрытие замурованных хранилищ и спавнеров; см. [модуль BaseFinder](basefinderru.md)
+-- `message.yml` - шаблоны алертов и ответы команд
++- `message.yml` - шаблоны алертов и ответы команд (`&` / `&#FFFFFF`, плейсхолдеры `%var%`)
++
++## Производительность
++
++- Предрасчитанные таблицы состояний по `ClientVersion` и флаги `Material` исключают аллокации в горячем цикле
++- Ограничение радиуса чанков (`max-radius`) снижает нагрузку вокруг игрока
++- Кэш чанков (`OreCache`) очищается при выгрузке чанка, телепортации между мирами и выходе игрока
++- Замер времени (`OreStats`) фиксирует среднюю задержку обфускации одного чанка в мс
+ 
+ [История изменений](CHANGELOG.md) · [English documentation](README.md)

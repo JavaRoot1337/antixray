@@ -1,0 +1,41 @@
+diff --git a/src/main/resources/config.yml b/src/main/resources/config.yml
+index 26ee54d10f6772318a861115c6d97c8bf8ac4b80..1c54a0c62122fa0185c86423188b768f74bc9dbb 100644
+--- a/src/main/resources/config.yml
++++ b/src/main/resources/config.yml
+@@ -152,3 +152,36 @@ worlds: # настройки миров
+         - ANCIENT_DEBRIS
+       below-threshold: # руды ниже границы
+         - ANCIENT_DEBRIS
++
++ore-hide: # пакетное скрытие руд в чанках
++  enabled: true # включить скрытие руд
++  engine-mode: 1 # режим 1 - камень/сланец, режим 2 - фейковые руды
++  max-radius: 8 # радиус чанков от игрока для обфускации
++  update-cooldown-ms: 120 # задержка обновления при цепных взрывах (мс)
++  min-y: -64 # нижняя граница скрытия по y
++  max-y: 319 # верхняя граница скрытия по y
++  ignore-spectator: false # не скрывать руды в режиме наблюдателя
++  world-mode: "WHITELIST" # режим списка миров (whitelist / blacklist)
++  worlds: # список миров для world-mode
++    - world
++    - world_nether
++  hidden-ores: # скрываемые руды
++    - COAL_ORE
++    - DEEPSLATE_COAL_ORE
++    - IRON_ORE
++    - DEEPSLATE_IRON_ORE
++    - COPPER_ORE
++    - DEEPSLATE_COPPER_ORE
++    - GOLD_ORE
++    - DEEPSLATE_GOLD_ORE
++    - REDSTONE_ORE
++    - DEEPSLATE_REDSTONE_ORE
++    - LAPIS_ORE
++    - DEEPSLATE_LAPIS_ORE
++    - DIAMOND_ORE
++    - DEEPSLATE_DIAMOND_ORE
++    - EMERALD_ORE
++    - DEEPSLATE_EMERALD_ORE
++    - NETHER_GOLD_ORE
++    - NETHER_QUARTZ_ORE
++    - ANCIENT_DEBRIS

@@ -1,0 +1,101 @@
+diff --git a/src/main/java/dev/javaroot/antixray/ore/list/OreRevealList.java b/src/main/java/dev/javaroot/antixray/ore/list/OreRevealList.java
+index 1a211f3f35db8468aafef72dc8ac2067e9367366..572e3941b7b17d2a8ab4e0a088110cb339ba54e3 100644
+--- a/src/main/java/dev/javaroot/antixray/ore/list/OreRevealList.java
++++ b/src/main/java/dev/javaroot/antixray/ore/list/OreRevealList.java
+@@ -24,7 +24,11 @@ import org.bukkit.event.block.BlockBreakEvent;
+ import org.bukkit.event.block.BlockExplodeEvent;
+ import org.bukkit.event.entity.EntityExplodeEvent;
+ 
++import java.util.HashSet;
+ import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import java.util.concurrent.ConcurrentHashMap;
+ import java.util.function.Supplier;
+ 
+ public final class OreRevealList implements Listener {
+@@ -32,6 +36,7 @@ public final class OreRevealList implements Listener {
+     private final Supplier<Cfg> cfgSup;
+     private final SessList sessList;
+     private final Exec exec;
++    private final Map<String, Map<Long, Long>> explodeCooldowns = new ConcurrentHashMap<>();
+ 
+     public OreRevealList(Supplier<Cfg> cfgSup, SessList sessList, Exec exec) {
+         this.cfgSup = cfgSup;
+@@ -76,14 +81,73 @@ public final class OreRevealList implements Listener {
+     }
+ 
+     private void revealExploded(World w, List<Block> blocks, OreCfg cfg) {
++        if (blocks.isEmpty()) {
++            return;
++        }
++        long cdMs = cfg.updateCooldownMs();
++        long now = System.currentTimeMillis();
++        String wName = w.getName();
++        Map<Long, Long> wCooldowns = cdMs > 0
++                ? explodeCooldowns.computeIfAbsent(wName, k -> new ConcurrentHashMap<>())
++                : null;
++
++        int wMin = w.getMinHeight();
++        int wMax = w.getMaxHeight();
++        Set<Long> seenChunks = new HashSet<>();
++        Set<Long> targets = new HashSet<>();
++
+         for (Block b : blocks) {
+-            int y = b.getY();
+-            if (y >= cfg.minY() - 1 && y <= cfg.maxY() + 1) {
+-                revealNeighbors(w, b.getX(), y, b.getZ(), cfg);
++            int bx = b.getX();
++            int by = b.getY();
++            int bz = b.getZ();
++            if (by < cfg.minY() - 1 || by > cfg.maxY() + 1) {
++                continue;
++            }
++            if (wCooldowns != null) {
++                long cKey = Pos.packChunk(bx >> 4, bz >> 4);
++                if (seenChunks.add(cKey) && !tryAcquireCooldown(wCooldowns, cKey, now, cdMs)) {
++                    continue;
++                }
++            }
++            for (int[] off : Pos.DIRS) {
++                int nx = bx + off[0];
++                int ny = by + off[1];
++                int nz = bz + off[2];
++                if (ny < wMin || ny >= wMax || ny < cfg.minY() || ny > cfg.maxY()) {
++                    continue;
++                }
++                if (targets.add(Pos.packBlock(nx, ny, nz))) {
++                    revealSingle(w, nx, ny, nz, cfg);
++                }
+             }
+         }
+     }
+ 
++    private void revealSingle(World w, int nx, int ny, int nz, OreCfg cfg) {
++        exec.runRegionOwned(w, nx >> 4, nz >> 4, () -> {
++            if (!w.isChunkLoaded(nx >> 4, nz >> 4)) {
++                return;
++            }
++            Block nb = w.getBlockAt(nx, ny, nz);
++            if (!needsReveal(nb.getType(), cfg)) {
++                return;
++            }
++            sendRealBlock(w, nb, cfg.maxRadius());
++        });
++    }
++
++    private static boolean tryAcquireCooldown(Map<Long, Long> map, long cKey, long now, long cdMs) {
++        boolean[] acquired = {false};
++        map.compute(cKey, (k, last) -> {
++            if (last != null && now - last < cdMs) {
++                return last;
++            }
++            acquired[0] = true;
++            return now;
++        });
++        return acquired[0];
++    }
++
+     public static int[][] neighborOffsets() {
+         return Pos.DIRS;
+     }

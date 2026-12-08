@@ -1,0 +1,14 @@
+diff --git a/src/main/java/dev/javaroot/antixray/ore/cfg/OreCfg.java b/src/main/java/dev/javaroot/antixray/ore/cfg/OreCfg.java
+index c10055899a46014c1384b148b7835a6bd53ef6f8..1918ba81b046ad3d05d7364b04ab83985d3e0539 100644
+--- a/src/main/java/dev/javaroot/antixray/ore/cfg/OreCfg.java
++++ b/src/main/java/dev/javaroot/antixray/ore/cfg/OreCfg.java
+@@ -91,6 +91,9 @@ public record OreCfg(
+                 worldSet.add(w.trim().toLowerCase(Locale.ROOT));
+             }
+         }
++        if (enabled && wMode == WorldMode.WHITELIST && worldSet.isEmpty() && log != null) {
++            log.warning("Включён WHITELIST в ore-hide.world-mode, но список ore-hide.worlds пуст");
++        }
+ 
+         Set<Material> ores = sec.contains("hidden-ores")
+                 ? MatParse.parsePatterns(sec.getStringList("hidden-ores"), "ore-hide.hidden-ores", log)

@@ -1,0 +1,59 @@
+diff --git a/src/main/java/dev/javaroot/antixray/cmd/sub/AdminSub.java b/src/main/java/dev/javaroot/antixray/cmd/sub/AdminSub.java
+index 9d2617caa42abc86ebad9a6e84a09b9f1e2d7e22..c95945a7b139cd90c7e78de97646afc3ccd0f6d8 100644
+--- a/src/main/java/dev/javaroot/antixray/cmd/sub/AdminSub.java
++++ b/src/main/java/dev/javaroot/antixray/cmd/sub/AdminSub.java
+@@ -16,6 +16,8 @@ import org.bukkit.command.CommandSender;
+ import org.bukkit.entity.Player;
+ 
+ import java.io.File;
++import java.util.HashMap;
++import java.util.Locale;
+ import java.util.Map;
+ import java.util.function.Supplier;
+ 
+@@ -38,20 +40,6 @@ public final class AdminSub {
+     private final OreStats oreStats;
+     private final OreCache oreCache;
+ 
+-    public AdminSub(
+-            Supplier<Msg> msgSup,
+-            Runnable reloadAct,
+-            SessList sessList,
+-            TrapMgr trapMgr,
+-            DetRepo repo,
+-            Exec exec,
+-            UpdSvc updSvc,
+-            File plugJar,
+-            File updDir
+-    ) {
+-        this(msgSup, reloadAct, sessList, trapMgr, repo, exec, updSvc, plugJar, updDir, null, new OreStats(), null);
+-    }
+-
+     public AdminSub(
+             Supplier<Msg> msgSup,
+             Runnable reloadAct,
+@@ -99,6 +87,24 @@ public final class AdminSub {
+         msg.send(snd, enabled ? msg.toggleOn() : msg.toggleOff());
+     }
+ 
++    public void stats(CommandSender snd, String[] args, Msg msg) {
++        if (!snd.hasPermission(PERM_STATS) && !snd.hasPermission(PERM_ADMIN)) {
++            msg.send(snd, msg.noPerm());
++            return;
++        }
++        var oreCfg = cfgSup.get().ore();
++        boolean active = oreCfg.enabled() && oreStats.isActive();
++        Map<String, String> vars = new HashMap<>();
++        vars.put("%state%", active ? "ON" : "OFF");
++        vars.put("%mode%", String.valueOf(oreCfg.engineMode()));
++        vars.put("%chunks%", String.valueOf(oreStats.processedChunks()));
++        vars.put("%cached%", String.valueOf(oreCache.cachedChunkCount()));
++        vars.put("%hidden%", String.valueOf(oreStats.hiddenBlocks()));
++        vars.put("%ms%", String.format(Locale.ROOT, "%.3f", oreStats.avgMs()));
++        msg.send(snd, msg.statsHdr(), vars);
++        msg.sendLines(snd, msg.statsLines(), vars);
++    }
++
+     public void alerts(CommandSender snd, Msg msg) {
+         if (!snd.hasPermission(PunSvc.PERM_ALERTS)) {
+             msg.send(snd, msg.noPerm());

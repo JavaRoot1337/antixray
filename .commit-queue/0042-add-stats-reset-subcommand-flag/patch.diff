@@ -1,0 +1,20 @@
+diff --git a/src/main/java/dev/javaroot/antixray/cmd/sub/AdminSub.java b/src/main/java/dev/javaroot/antixray/cmd/sub/AdminSub.java
+index c95945a7b139cd90c7e78de97646afc3ccd0f6d8..c7f5cff5269c19c18b5cc129772ddb9f9edd4836 100644
+--- a/src/main/java/dev/javaroot/antixray/cmd/sub/AdminSub.java
++++ b/src/main/java/dev/javaroot/antixray/cmd/sub/AdminSub.java
+@@ -92,6 +92,15 @@ public final class AdminSub {
+             msg.send(snd, msg.noPerm());
+             return;
+         }
++        if (args.length >= 2 && args[1].equalsIgnoreCase("reset")) {
++            if (!snd.hasPermission(PERM_ADMIN)) {
++                msg.send(snd, msg.noPerm());
++                return;
++            }
++            oreStats.reset();
++            msg.send(snd, msg.statsReset());
++            return;
++        }
+         var oreCfg = cfgSup.get().ore();
+         boolean active = oreCfg.enabled() && oreStats.isActive();
+         Map<String, String> vars = new HashMap<>();

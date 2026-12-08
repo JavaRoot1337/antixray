@@ -1,0 +1,1 @@
+polish config with fake ore weights and metrics

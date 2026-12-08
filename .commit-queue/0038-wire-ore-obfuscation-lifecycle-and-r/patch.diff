@@ -1,0 +1,88 @@
+diff --git a/src/main/java/dev/javaroot/antixray/AntiXray.java b/src/main/java/dev/javaroot/antixray/AntiXray.java
+index 80c570792816a9e04af16b7360d1edda2b442c68..bf9f072631cf4e8048bfba5e37536417203edda0 100644
+--- a/src/main/java/dev/javaroot/antixray/AntiXray.java
++++ b/src/main/java/dev/javaroot/antixray/AntiXray.java
+@@ -9,6 +9,12 @@ import dev.javaroot.antixray.db.DetRepo;
+ import dev.javaroot.antixray.det.Decay;
+ import dev.javaroot.antixray.det.SusEng;
+ import dev.javaroot.antixray.det.list.BreakList;
++import dev.javaroot.antixray.ore.OreStats;
++import dev.javaroot.antixray.ore.hook.OrePktList;
++import dev.javaroot.antixray.ore.list.OreRevealList;
++import dev.javaroot.antixray.ore.mask.FakeGen;
++import dev.javaroot.antixray.ore.mask.OreCache;
++import dev.javaroot.antixray.ore.mask.OrePal;
+ import dev.javaroot.antixray.pkt.PktHook;
+ import dev.javaroot.antixray.plat.sched.Exec;
+ import dev.javaroot.antixray.plat.txt.Msg;
+@@ -46,6 +52,10 @@ public final class AntiXray extends JavaPlugin {
+     private PktHook pktHook;
+     private OccTbl occTbl;
+     private HideMap hideMap;
++    private OrePal orePal;
++    private FakeGen fakeGen;
++    private OreCache oreCache;
++    private OreStats oreStats;
+     private UpdSvc updSvc;
+ 
+     @Override
+@@ -77,6 +87,12 @@ public final class AntiXray extends JavaPlugin {
+         this.occTbl = new OccTbl(storCfg);
+         this.hideMap = new HideMap();
+         RevealList revealList = new RevealList(() -> storCfg, hideMap, exec);
++        this.orePal = new OrePal(cfg.ore());
++        this.fakeGen = new FakeGen(cfg.ore(), orePal);
++        this.oreCache = new OreCache();
++        this.oreStats = new OreStats();
++        this.oreStats.setActive(cfg.ore().enabled());
++        OreRevealList oreRevealList = new OreRevealList(() -> cfg, sessList, exec);
+ 
+         this.decay = new Decay(() -> cfg, sessList::all, trapMgr, exec);
+         this.pktHook = new PktHook(
+@@ -90,13 +106,16 @@ public final class AntiXray extends JavaPlugin {
+         pm.registerEvents(new BreakList(() -> cfg, sessList, susEng), this);
+         pm.registerEvents(new WorldList(() -> cfg, trapMgr), this);
+         pm.registerEvents(revealList, this);
++        pm.registerEvents(oreRevealList, this);
+         pm.registerEvents(new UpdList(() -> cfg, () -> msg, updSvc, exec), this);
+ 
+         this.pktHook.register();
++        this.pktHook.addListener(new OrePktList(() -> cfg, sessList, orePal, fakeGen));
+ 
+         AdminSub adminSub = new AdminSub(
+                 () -> msg, this::reloadConfigs, sessList, trapMgr,
+-                repo, exec, updSvc, getFile(), getServer().getUpdateFolderFile()
++                repo, exec, updSvc, getFile(), getServer().getUpdateFolderFile(),
++                () -> cfg, oreStats, oreCache
+         );
+         InspSub inspSub = new InspSub(
+                 () -> cfg, () -> msg, sessList, trapMgr, trapSpawn, repo, exec
+@@ -123,6 +142,18 @@ public final class AntiXray extends JavaPlugin {
+         if (hideMap != null && !loadedStor.enabled()) {
+             hideMap.clearAll();
+         }
++        if (orePal != null) {
++            orePal.reload(this.cfg.ore());
++        }
++        if (fakeGen != null) {
++            fakeGen.reload(this.cfg.ore());
++        }
++        if (oreStats != null) {
++            oreStats.setActive(this.cfg.ore().enabled());
++        }
++        if (oreCache != null && !this.cfg.ore().enabled()) {
++            oreCache.clearAll();
++        }
+     }
+ 
+     @Override
+@@ -139,6 +170,9 @@ public final class AntiXray extends JavaPlugin {
+         if (hideMap != null) {
+             hideMap.clearAll();
+         }
++        if (oreCache != null) {
++            oreCache.clearAll();
++        }
+         if (trapMgr != null) {
+             trapMgr.clearAll(false);
+         }

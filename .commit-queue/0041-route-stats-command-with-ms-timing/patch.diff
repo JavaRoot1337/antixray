@@ -1,0 +1,12 @@
+diff --git a/src/main/java/dev/javaroot/antixray/cmd/AxrCmd.java b/src/main/java/dev/javaroot/antixray/cmd/AxrCmd.java
+index f5f6f8f63404b1978f8784f6894aaff4e3b09dbe..3739027bee4eff7e092119b7e02b5627e8d67e50 100644
+--- a/src/main/java/dev/javaroot/antixray/cmd/AxrCmd.java
++++ b/src/main/java/dev/javaroot/antixray/cmd/AxrCmd.java
+@@ -56,6 +56,7 @@ public final class AxrCmd implements BasicCommand {
+         switch (args[0].toLowerCase(Locale.ROOT)) {
+             case "reload" -> adminSub.reload(snd, msg);
+             case "toggle" -> adminSub.toggle(snd, msg);
++            case "stats" -> adminSub.stats(snd, args, msg);
+             case "alerts" -> adminSub.alerts(snd, msg);
+             case "reset" -> adminSub.reset(snd, args, msg);
+             case "update" -> adminSub.update(snd, msg);

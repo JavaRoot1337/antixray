@@ -1,0 +1,1 @@
+log warnings for invalid ore config

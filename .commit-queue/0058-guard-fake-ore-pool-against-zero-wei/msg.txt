@@ -1,0 +1,1 @@
+guard fake ore pool against zero weight

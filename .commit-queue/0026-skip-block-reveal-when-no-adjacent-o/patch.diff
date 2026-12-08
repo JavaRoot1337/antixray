@@ -1,0 +1,71 @@
+diff --git a/src/main/java/dev/javaroot/antixray/ore/list/OreRevealList.java b/src/main/java/dev/javaroot/antixray/ore/list/OreRevealList.java
+index e167511204ddae191a55ef09803f50e747b809bc..1a211f3f35db8468aafef72dc8ac2067e9367366 100644
+--- a/src/main/java/dev/javaroot/antixray/ore/list/OreRevealList.java
++++ b/src/main/java/dev/javaroot/antixray/ore/list/OreRevealList.java
+@@ -12,6 +12,7 @@ import dev.javaroot.antixray.sess.Sess;
+ import dev.javaroot.antixray.sess.SessList;
+ import org.bukkit.Bukkit;
+ import org.bukkit.Location;
++import org.bukkit.Material;
+ import org.bukkit.World;
+ import org.bukkit.block.Block;
+ import org.bukkit.block.data.BlockData;
+@@ -87,10 +88,23 @@ public final class OreRevealList implements Listener {
+         return Pos.DIRS;
+     }
+ 
++    public static boolean needsReveal(Material mat, OreCfg cfg) {
++        if (mat == null || mat.isAir()) {
++            return false;
++        }
++        if (cfg.hiddenOres().contains(mat)) {
++            return true;
++        }
++        return cfg.engineMode() == 2 && mat.isOccluding();
++    }
++
+     private void revealNeighbors(World w, int bx, int by, int bz, OreCfg cfg) {
+         int wMin = w.getMinHeight();
+         int wMax = w.getMaxHeight();
+-        String wName = w.getName();
++        boolean checkOresOnly = cfg.engineMode() != 2;
++        if (checkOresOnly && Bukkit.isOwnedByCurrentRegion(w, bx >> 4, bz >> 4) && !hasAdjacentOre(w, bx, by, bz, cfg, wMin, wMax)) {
++            return;
++        }
+         for (int[] off : Pos.DIRS) {
+             int nx = bx + off[0];
+             int ny = by + off[1];
+@@ -103,7 +117,7 @@ public final class OreRevealList implements Listener {
+                     return;
+                 }
+                 Block nb = w.getBlockAt(nx, ny, nz);
+-                if (!cfg.hiddenOres().contains(nb.getType()) && cfg.engineMode() != 2) {
++                if (!needsReveal(nb.getType(), cfg)) {
+                     return;
+                 }
+                 sendRealBlock(w, nb, cfg.maxRadius());
+@@ -111,6 +125,24 @@ public final class OreRevealList implements Listener {
+         }
+     }
+ 
++    private static boolean hasAdjacentOre(World w, int bx, int by, int bz, OreCfg cfg, int wMin, int wMax) {
++        for (int[] off : Pos.DIRS) {
++            int nx = bx + off[0];
++            int ny = by + off[1];
++            int nz = bz + off[2];
++            if (ny < wMin || ny >= wMax || ny < cfg.minY() || ny > cfg.maxY()) {
++                continue;
++            }
++            if (!Bukkit.isOwnedByCurrentRegion(w, nx >> 4, nz >> 4)) {
++                return true;
++            }
++            if (w.isChunkLoaded(nx >> 4, nz >> 4) && cfg.hiddenOres().contains(w.getBlockAt(nx, ny, nz).getType())) {
++                return true;
++            }
++        }
++        return false;
++    }
++
+     private void sendRealBlock(World w, Block nb, int maxRadius) {
+         BlockData data = nb.getBlockData();
+         Location loc = nb.getLocation();

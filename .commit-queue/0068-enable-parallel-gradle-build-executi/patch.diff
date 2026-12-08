@@ -1,0 +1,7 @@
+diff --git a/gradle.properties b/gradle.properties
+index 5ad69748ca964db1589ec84272cf582ba8105e42..3c56aed8f5cebe01244af1195f91ec0fa520312a 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -1 +1,2 @@
+ org.gradle.configuration-cache=true
++org.gradle.parallel=true

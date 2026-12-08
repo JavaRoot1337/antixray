@@ -1,0 +1,1 @@
+bump version property to 1.1.0

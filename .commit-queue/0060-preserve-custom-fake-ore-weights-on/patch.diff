@@ -1,0 +1,13 @@
+diff --git a/src/main/java/dev/javaroot/antixray/cfg/Cfg.java b/src/main/java/dev/javaroot/antixray/cfg/Cfg.java
+index bfcd8d1e878cd19bd16cf6b064a55a3ce1a8efc4..ebfb4442ef9fe4fb9697e4bbc796590d13bdab5e 100644
+--- a/src/main/java/dev/javaroot/antixray/cfg/Cfg.java
++++ b/src/main/java/dev/javaroot/antixray/cfg/Cfg.java
+@@ -45,7 +45,7 @@ public final class Cfg {
+     }
+ 
+     public static Cfg load(Plugin plug) {
+-        CfgMig.ensureUpdated(plug, "config.yml", Set.of("worlds"));
++        CfgMig.ensureUpdated(plug, "config.yml", Set.of("worlds", "ore-hide.fake-ores"));
+         plug.reloadConfig();
+         return load(plug.getConfig(), plug.getLogger());
+     }

@@ -1,0 +1,63 @@
+diff --git a/src/main/java/dev/javaroot/antixray/hook/PapiHook.java b/src/main/java/dev/javaroot/antixray/hook/PapiHook.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..4cf58fb81987e46f9cc150a681e8c768ddde7e13
+--- /dev/null
++++ b/src/main/java/dev/javaroot/antixray/hook/PapiHook.java
+@@ -0,0 +1,57 @@
++package dev.javaroot.antixray.hook;
++
++import dev.javaroot.antixray.cfg.Cfg;
++import dev.javaroot.antixray.ore.OreStats;
++import me.clip.placeholderapi.expansion.PlaceholderExpansion;
++import org.bukkit.OfflinePlayer;
++import org.bukkit.plugin.java.JavaPlugin;
++
++import java.util.Locale;
++import java.util.function.Supplier;
++
++public final class PapiHook extends PlaceholderExpansion {
++
++    private final JavaPlugin plug;
++    private final Supplier<Cfg> cfgSup;
++    private final OreStats stats;
++
++    public PapiHook(JavaPlugin plug, Supplier<Cfg> cfgSup, OreStats stats) {
++        this.plug = plug;
++        this.cfgSup = cfgSup;
++        this.stats = stats;
++    }
++
++    @Override
++    public String getIdentifier() {
++        return "antixray";
++    }
++
++    @Override
++    public String getAuthor() {
++        return "javaroot";
++    }
++
++    @Override
++    public String getVersion() {
++        return plug.getPluginMeta().getVersion();
++    }
++
++    @Override
++    public boolean persist() {
++        return true;
++    }
++
++    @Override
++    public String onRequest(OfflinePlayer player, String params) {
++        if (params == null) {
++            return "";
++        }
++        return switch (params.toLowerCase(Locale.ROOT)) {
++            case "hidden" -> String.valueOf(stats.hiddenBlocks());
++            case "ms" -> String.format(Locale.ROOT, "%.3f", stats.avgMs());
++            case "chunks" -> String.valueOf(stats.processedChunks());
++            case "mode" -> String.valueOf(cfgSup.get().ore().engineMode());
++            default -> null;
++        };
++    }
++}

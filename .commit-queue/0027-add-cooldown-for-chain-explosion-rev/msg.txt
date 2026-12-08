@@ -1,0 +1,1 @@
+add cooldown for chain explosion reveals

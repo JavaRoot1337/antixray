@@ -1,0 +1,1 @@
+skip block reveal when no adjacent ores exist

@@ -1,0 +1,46 @@
+diff --git a/src/main/java/dev/javaroot/antixray/ore/list/OreRevealList.java b/src/main/java/dev/javaroot/antixray/ore/list/OreRevealList.java
+index c4ea6b9c759de91eb3db925dce84674bad89bda4..f240f59d7f74986e1a696e2b2907a0905beb08a0 100644
+--- a/src/main/java/dev/javaroot/antixray/ore/list/OreRevealList.java
++++ b/src/main/java/dev/javaroot/antixray/ore/list/OreRevealList.java
+@@ -1,9 +1,5 @@
+ package dev.javaroot.antixray.ore.list;
+ 
+-import com.github.retrooper.packetevents.PacketEvents;
+-import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState;
+-import com.github.retrooper.packetevents.util.Vector3i;
+-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerBlockChange;
+ import dev.javaroot.antixray.cfg.Cfg;
+ import dev.javaroot.antixray.ore.cfg.OreCfg;
+ import dev.javaroot.antixray.ore.mask.OreCache;
+@@ -201,6 +197,9 @@ public final class OreRevealList implements Listener {
+     }
+ 
+     private static boolean tryAcquireCooldown(Map<Long, Long> map, long cKey, long now, long cdMs) {
++        if (map.size() > 512) {
++            map.entrySet().removeIf(entry -> now - entry.getValue() >= cdMs);
++        }
+         boolean[] acquired = {false};
+         map.compute(cKey, (k, last) -> {
+             if (last != null && now - last < cdMs) {
+@@ -265,8 +264,6 @@ public final class OreRevealList implements Listener {
+     private void sendRealBlock(World w, Block nb, int maxRadius) {
+         BlockData data = nb.getBlockData();
+         Location loc = nb.getLocation();
+-        WrappedBlockState state = WrappedBlockState.getByString(data.getAsString());
+-        Vector3i vec = new Vector3i(nb.getX(), nb.getY(), nb.getZ());
+         int ncx = nb.getX() >> 4;
+         int ncz = nb.getZ() >> 4;
+         String wName = w.getName();
+@@ -285,11 +282,7 @@ public final class OreRevealList implements Listener {
+                 }
+                 if (Math.abs((p.getLocation().getBlockX() >> 4) - ncx) <= maxRadius
+                         && Math.abs((p.getLocation().getBlockZ() >> 4) - ncz) <= maxRadius) {
+-                    if (state != null) {
+-                        PacketEvents.getAPI().getPlayerManager().sendPacket(p, new WrapperPlayServerBlockChange(vec, state.getGlobalId()));
+-                    } else {
+-                        p.sendBlockChange(loc, data);
+-                    }
++                    p.sendBlockChange(loc, data);
+                 }
+             });
+         }

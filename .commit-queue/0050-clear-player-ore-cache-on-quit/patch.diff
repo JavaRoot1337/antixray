@@ -1,0 +1,24 @@
+diff --git a/src/main/java/dev/javaroot/antixray/ore/list/OreRevealList.java b/src/main/java/dev/javaroot/antixray/ore/list/OreRevealList.java
+index a5d9823b7e04f98d39e80d2ebd6225fdb1575f47..c4ea6b9c759de91eb3db925dce84674bad89bda4 100644
+--- a/src/main/java/dev/javaroot/antixray/ore/list/OreRevealList.java
++++ b/src/main/java/dev/javaroot/antixray/ore/list/OreRevealList.java
+@@ -28,6 +28,7 @@ import org.bukkit.event.block.BlockPistonExtendEvent;
+ import org.bukkit.event.block.BlockPistonRetractEvent;
+ import org.bukkit.event.entity.EntityExplodeEvent;
+ import org.bukkit.event.player.PlayerChangedWorldEvent;
++import org.bukkit.event.player.PlayerQuitEvent;
+ import org.bukkit.event.player.PlayerTeleportEvent;
+ import org.bukkit.event.world.ChunkUnloadEvent;
+ 
+@@ -76,6 +77,11 @@ public final class OreRevealList implements Listener {
+         oreCache.clearWorld(e.getPlayer().getUniqueId(), e.getFrom().getName());
+     }
+ 
++    @EventHandler(priority = EventPriority.MONITOR)
++    public void onQuit(PlayerQuitEvent e) {
++        oreCache.clearPlayer(e.getPlayer().getUniqueId());
++    }
++
+     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+     public void onBreak(BlockBreakEvent e) {
+         OreCfg cfg = cfgSup.get().ore();

@@ -1,0 +1,42 @@
+diff --git a/src/main/java/dev/javaroot/antixray/ore/mask/OrePal.java b/src/main/java/dev/javaroot/antixray/ore/mask/OrePal.java
+index f3ec7516ebbe5f7cd228c0c0002c674a2a952bbc..cb4b62760d3e129c383658c307b0286418657175 100644
+--- a/src/main/java/dev/javaroot/antixray/ore/mask/OrePal.java
++++ b/src/main/java/dev/javaroot/antixray/ore/mask/OrePal.java
+@@ -19,6 +19,8 @@ public final class OrePal {
+ 
+     private volatile Set<StateType> oreTypes;
+     private volatile Set<StateType> occTypes;
++    private volatile boolean[] matOreFlags = new boolean[Material.values().length];
++    private volatile boolean[] matOccFlags = new boolean[Material.values().length];
+     private final Map<ClientVersion, Table> tables = new ConcurrentHashMap<>();
+ 
+     public OrePal(OreCfg cfg) {
+@@ -28,9 +30,28 @@ public final class OrePal {
+     public void reload(OreCfg cfg) {
+         this.oreTypes = resolveTypes(cfg.hiddenOres());
+         this.occTypes = collectOcc();
++        Material[] vals = Material.values();
++        boolean[] ores = new boolean[vals.length];
++        boolean[] occ = new boolean[vals.length];
++        boolean hasServer = Bukkit.getServer() != null;
++        for (Material mat : vals) {
++            int idx = mat.ordinal();
++            ores[idx] = cfg.hiddenOres().contains(mat);
++            occ[idx] = !mat.isLegacy() && (!hasServer || (mat.isBlock() && mat.isOccluding()));
++        }
++        this.matOreFlags = ores;
++        this.matOccFlags = occ;
+         this.tables.clear();
+     }
+ 
++    public boolean isOreMat(Material mat) {
++        return mat != null && matOreFlags[mat.ordinal()];
++    }
++
++    public boolean isOccMat(Material mat) {
++        return mat != null && matOccFlags[mat.ordinal()];
++    }
++
+     public Table table(ClientVersion ver) {
+         ClientVersion key = ver != null ? ver : ClientVersion.getLatest();
+         return tables.computeIfAbsent(key, v -> buildTable(v, oreTypes, occTypes));

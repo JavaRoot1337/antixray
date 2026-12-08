@@ -1,0 +1,91 @@
+diff --git a/src/main/java/dev/javaroot/antixray/plat/ver/McAdapter.java b/src/main/java/dev/javaroot/antixray/plat/ver/McAdapter.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..4a80110f80bacc0bad2401be3c58b4896888ca48
+--- /dev/null
++++ b/src/main/java/dev/javaroot/antixray/plat/ver/McAdapter.java
+@@ -0,0 +1,85 @@
++package dev.javaroot.antixray.plat.ver;
++
++import org.bukkit.Bukkit;
++import org.bukkit.Material;
++import org.bukkit.World;
++
++import java.util.Locale;
++import java.util.Set;
++
++public final class McAdapter {
++
++    private static final int[] SERVER_VER = parseVersion(detectMcVersion());
++
++    private McAdapter() {
++    }
++
++    public static int[] serverVersion() {
++        return SERVER_VER.clone();
++    }
++
++    public static boolean isAtLeast(int major, int minor, int patch) {
++        if (SERVER_VER[0] != major) {
++            return SERVER_VER[0] > major;
++        }
++        if (SERVER_VER[1] != minor) {
++            return SERVER_VER[1] > minor;
++        }
++        return SERVER_VER[2] >= patch;
++    }
++
++    public static Material matchOptional(String name) {
++        if (name == null || name.isBlank()) {
++            return null;
++        }
++        return Material.matchMaterial(name.trim().toUpperCase(Locale.ROOT));
++    }
++
++    public static void addIfPresent(Set<Material> target, String... names) {
++        for (String name : names) {
++            Material mat = matchOptional(name);
++            if (mat != null) {
++                target.add(mat);
++            }
++        }
++    }
++
++    public static int minHeight(World w) {
++        return w != null ? w.getMinHeight() : -64;
++    }
++
++    public static int maxHeight(World w) {
++        return w != null ? w.getMaxHeight() : 320;
++    }
++
++    private static String detectMcVersion() {
++        if (Bukkit.getServer() == null) {
++            return "1.21.11";
++        }
++        return Bukkit.getMinecraftVersion();
++    }
++
++    public static int[] parseVersion(String raw) {
++        int[] out = {1, 21, 0};
++        if (raw == null || raw.isBlank()) {
++            return out;
++        }
++        String clean = raw.trim().split("[-+]")[0];
++        String[] parts = clean.split("\\.");
++        out[0] = parsePart(parts, 0, 1);
++        out[1] = parsePart(parts, 1, 0);
++        out[2] = parsePart(parts, 2, 0);
++        return out;
++    }
++
++    private static int parsePart(String[] parts, int idx, int fb) {
++        if (idx >= parts.length || parts[idx].isEmpty()) {
++            return fb;
++        }
++        try {
++            return Integer.parseInt(parts[idx]);
++        } catch (NumberFormatException ignored) {
++            return fb;
++        }
++    }
++}

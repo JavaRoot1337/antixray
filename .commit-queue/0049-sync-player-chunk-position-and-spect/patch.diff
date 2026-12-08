@@ -1,0 +1,64 @@
+diff --git a/src/main/java/dev/javaroot/antixray/sess/SessList.java b/src/main/java/dev/javaroot/antixray/sess/SessList.java
+index 1450bd48301bb8f46cd43675aa7fcfe67745ab68..7ec70c31f551392d28f397bd25cc0f54a02b229a 100644
+--- a/src/main/java/dev/javaroot/antixray/sess/SessList.java
++++ b/src/main/java/dev/javaroot/antixray/sess/SessList.java
+@@ -10,6 +10,7 @@ import org.bukkit.event.Listener;
+ import org.bukkit.event.player.PlayerChangedWorldEvent;
+ import org.bukkit.event.player.PlayerGameModeChangeEvent;
+ import org.bukkit.event.player.PlayerJoinEvent;
++import org.bukkit.event.player.PlayerMoveEvent;
+ import org.bukkit.event.player.PlayerQuitEvent;
+ import org.bukkit.event.player.PlayerRespawnEvent;
+ 
+@@ -119,13 +120,30 @@ public final class SessList implements Listener {
+         Sess sess = getOrCreate(p);
+         sess.setGameMode(p.getGameMode());
+         sess.markWorld(p.getWorld().getName());
++        var loc = p.getLocation();
++        sess.setChunkPos(loc.getBlockX() >> 4, loc.getBlockZ() >> 4);
+     }
+ 
+     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+-    public void onGameMode(PlayerGameModeChangeEvent e) {
++    public void onMove(PlayerMoveEvent e) {
++        if (!e.hasChangedBlock()) {
++            return;
++        }
+         Sess sess = sessions.get(e.getPlayer().getUniqueId());
++        if (sess != null) {
++            var to = e.getTo();
++            sess.setChunkPos(to.getBlockX() >> 4, to.getBlockZ() >> 4);
++        }
++    }
++
++    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
++    public void onGameMode(PlayerGameModeChangeEvent e) {
++        Player p = e.getPlayer();
++        Sess sess = sessions.get(p.getUniqueId());
+         if (sess != null) {
+             sess.setGameMode(e.getNewGameMode());
++            var loc = p.getLocation();
++            sess.setChunkPos(loc.getBlockX() >> 4, loc.getBlockZ() >> 4);
+         }
+     }
+ 
+@@ -147,6 +165,8 @@ public final class SessList implements Listener {
+         Sess sess = sessions.get(p.getUniqueId());
+         if (sess != null) {
+             sess.markWorld(p.getWorld().getName());
++            var loc = p.getLocation();
++            sess.setChunkPos(loc.getBlockX() >> 4, loc.getBlockZ() >> 4);
+         }
+     }
+ 
+@@ -154,7 +174,9 @@ public final class SessList implements Listener {
+     public void onRespawn(PlayerRespawnEvent e) {
+         Sess sess = sessions.get(e.getPlayer().getUniqueId());
+         if (sess != null && e.getRespawnLocation().getWorld() != null) {
+-            sess.markWorld(e.getRespawnLocation().getWorld().getName());
++            var loc = e.getRespawnLocation();
++            sess.markWorld(loc.getWorld().getName());
++            sess.setChunkPos(loc.getBlockX() >> 4, loc.getBlockZ() >> 4);
+         }
+     }
+ }

@@ -1,0 +1,118 @@
+diff --git a/src/main/java/dev/javaroot/antixray/AntiXray.java b/src/main/java/dev/javaroot/antixray/AntiXray.java
+index bf9f072631cf4e8048bfba5e37536417203edda0..b087cd9714d9da00ed78c640c1d936f6c94acea3 100644
+--- a/src/main/java/dev/javaroot/antixray/AntiXray.java
++++ b/src/main/java/dev/javaroot/antixray/AntiXray.java
+@@ -110,7 +110,7 @@ public final class AntiXray extends JavaPlugin {
+         pm.registerEvents(new UpdList(() -> cfg, () -> msg, updSvc, exec), this);
+ 
+         this.pktHook.register();
+-        this.pktHook.addListener(new OrePktList(() -> cfg, sessList, orePal, fakeGen));
++        this.pktHook.addListener(new OrePktList(() -> cfg, sessList, orePal, fakeGen, oreCache, oreStats));
+ 
+         AdminSub adminSub = new AdminSub(
+                 () -> msg, this::reloadConfigs, sessList, trapMgr,
+diff --git a/src/main/java/dev/javaroot/antixray/ore/hook/OrePktList.java b/src/main/java/dev/javaroot/antixray/ore/hook/OrePktList.java
+index cebeb5303746428a3cd551eef9a5d91694b67fb9..cd3a81d5f4f5890a1f473102762f4f4e68265843 100644
+--- a/src/main/java/dev/javaroot/antixray/ore/hook/OrePktList.java
++++ b/src/main/java/dev/javaroot/antixray/ore/hook/OrePktList.java
+@@ -6,10 +6,13 @@ import com.github.retrooper.packetevents.event.PacketSendEvent;
+ import com.github.retrooper.packetevents.protocol.packettype.PacketType;
+ import com.github.retrooper.packetevents.protocol.world.chunk.Column;
+ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerChunkData;
++import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUnloadChunk;
+ import dev.javaroot.antixray.cfg.Cfg;
+ import dev.javaroot.antixray.det.list.BreakList;
++import dev.javaroot.antixray.ore.OreStats;
+ import dev.javaroot.antixray.ore.cfg.OreCfg;
+ import dev.javaroot.antixray.ore.mask.FakeGen;
++import dev.javaroot.antixray.ore.mask.OreCache;
+ import dev.javaroot.antixray.ore.mask.OreMask;
+ import dev.javaroot.antixray.ore.mask.OrePal;
+ import dev.javaroot.antixray.sess.Sess;
+@@ -32,14 +35,25 @@ public final class OrePktList extends PacketListenerAbstract {
+     private final SessList sessList;
+     private final OrePal orePal;
+     private final FakeGen fakeGen;
++    private final OreCache oreCache;
++    private final OreStats oreStats;
+     private final Map<String, WorldMeta> worldMeta = new ConcurrentHashMap<>();
+ 
+-    public OrePktList(Supplier<Cfg> cfgSup, SessList sessList, OrePal orePal, FakeGen fakeGen) {
++    public OrePktList(
++            Supplier<Cfg> cfgSup,
++            SessList sessList,
++            OrePal orePal,
++            FakeGen fakeGen,
++            OreCache oreCache,
++            OreStats oreStats
++    ) {
+         super(PacketListenerPriority.NORMAL);
+         this.cfgSup = cfgSup;
+         this.sessList = sessList;
+         this.orePal = orePal;
+         this.fakeGen = fakeGen;
++        this.oreCache = oreCache;
++        this.oreStats = oreStats;
+         for (World w : Bukkit.getWorlds()) {
+             cacheWorld(w);
+         }
+@@ -53,12 +67,20 @@ public final class OrePktList extends PacketListenerAbstract {
+ 
+     @Override
+     public void onPacketSend(PacketSendEvent e) {
+-        if (e.getPacketType() != PacketType.Play.Server.CHUNK_DATA || !(e.getPlayer() instanceof Player p)) {
++        if (!(e.getPlayer() instanceof Player p)) {
++            return;
++        }
++        var type = e.getPacketType();
++        if (type == PacketType.Play.Server.UNLOAD_CHUNK) {
++            onUnload(e, p);
++            return;
++        }
++        if (type != PacketType.Play.Server.CHUNK_DATA) {
+             return;
+         }
+         Cfg full = cfgSup.get();
+         OreCfg cfg = full.ore();
+-        if (!cfg.enabled()) {
++        if (!cfg.enabled() || !oreStats.isActive()) {
+             return;
+         }
+         if (full.gen().bypassPerm() && p.hasPermission(BreakList.PERM_BYPASS)) {
+@@ -83,17 +105,36 @@ public final class OrePktList extends PacketListenerAbstract {
+         if (col == null || !col.isFullChunk()) {
+             return;
+         }
++        if (sess != null && !sess.isWithinRadius(col.getX(), col.getZ(), cfg.maxRadius())) {
++            return;
++        }
+ 
+         var ver = e.getUser().getClientVersion();
+         OrePal.Table pal = orePal.table(ver);
+         FakeGen.WeightedPool fakePool = cfg.engineMode() == 2 ? fakeGen.pool(ver) : null;
++
++        long t0 = System.nanoTime();
+         OreMask.MaskRes res = OreMask.maskChunk(col, cfg, pal, fakePool, meta.env(), meta.seed(), meta.minY(), meta.maxY());
++        long elapsed = System.nanoTime() - t0;
++
++        oreStats.recordChunk(res.hiddenOres(), elapsed);
++        oreCache.markProcessed(p.getUniqueId(), meta.name(), col.getX(), col.getZ(), res.hiddenOres());
+         if (res.changed()) {
+             pkt.setColumn(col);
+             e.markForReEncode(true);
+         }
+     }
+ 
++    private void onUnload(PacketSendEvent e, Player p) {
++        Sess sess = sessList.get(p.getUniqueId());
++        WorldMeta meta = resolveWorld(p, sess);
++        if (meta == null) {
++            return;
++        }
++        WrapperPlayServerUnloadChunk pkt = new WrapperPlayServerUnloadChunk(e);
++        oreCache.unloadPlayerChunk(p.getUniqueId(), meta.name(), pkt.getChunkX(), pkt.getChunkZ());
++    }
++
+     private WorldMeta resolveWorld(Player p, Sess sess) {
+         World w = p.getWorld();
+         if (w != null) {

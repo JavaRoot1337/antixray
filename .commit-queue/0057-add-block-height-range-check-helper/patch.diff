@@ -1,0 +1,17 @@
+diff --git a/src/main/java/dev/javaroot/antixray/ore/cfg/OreCfg.java b/src/main/java/dev/javaroot/antixray/ore/cfg/OreCfg.java
+index 1918ba81b046ad3d05d7364b04ab83985d3e0539..f05748a2f73008ec2a16b4bc2d53cefdd33aa178 100644
+--- a/src/main/java/dev/javaroot/antixray/ore/cfg/OreCfg.java
++++ b/src/main/java/dev/javaroot/antixray/ore/cfg/OreCfg.java
+@@ -40,6 +40,12 @@ public record OreCfg(
+         return worldMode == WorldMode.WHITELIST ? listed : !listed;
+     }
+ 
++    public boolean isValidBlockY(int y, int worldMinY, int worldMaxYExcl) {
++        int low = Math.max(worldMinY, minY);
++        int high = Math.min(worldMaxYExcl - 1, maxY);
++        return y >= low && y <= high;
++    }
++
+     public static OreCfg load(FileConfiguration raw, Logger log) {
+         if (raw == null) {
+             return defaults();

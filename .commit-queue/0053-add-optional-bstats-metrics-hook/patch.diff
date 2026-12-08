@@ -1,0 +1,42 @@
+diff --git a/src/main/java/dev/javaroot/antixray/hook/BStatsHook.java b/src/main/java/dev/javaroot/antixray/hook/BStatsHook.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..c7b7388ea770623d8e3d9c517dbce65897e13471
+--- /dev/null
++++ b/src/main/java/dev/javaroot/antixray/hook/BStatsHook.java
+@@ -0,0 +1,36 @@
++package dev.javaroot.antixray.hook;
++
++import dev.javaroot.antixray.cfg.Cfg;
++import dev.javaroot.antixray.ore.OreStats;
++import org.bstats.bukkit.Metrics;
++import org.bstats.charts.SimplePie;
++import org.bstats.charts.SingleLineChart;
++import org.bukkit.plugin.java.JavaPlugin;
++
++import java.util.function.Supplier;
++
++public final class BStatsHook {
++
++    private Metrics metrics;
++
++    public void start(JavaPlugin plug, Supplier<Cfg> cfgSup, OreStats stats) {
++        if (!plug.getConfig().getBoolean("metrics.enabled", true)) {
++            return;
++        }
++        int serviceId = plug.getConfig().getInt("metrics.service-id", 0);
++        if (serviceId <= 0) {
++            return;
++        }
++        Metrics m = new Metrics(plug, serviceId);
++        m.addCustomChart(new SingleLineChart("hidden_ores", () -> (int) Math.min(Integer.MAX_VALUE, stats.hiddenBlocks())));
++        m.addCustomChart(new SimplePie("engine_mode", () -> String.valueOf(cfgSup.get().ore().engineMode())));
++        this.metrics = m;
++    }
++
++    public void shutdown() {
++        if (metrics != null) {
++            metrics.shutdown();
++            metrics = null;
++        }
++    }
++}

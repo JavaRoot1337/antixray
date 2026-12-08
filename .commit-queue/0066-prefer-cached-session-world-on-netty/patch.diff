@@ -1,0 +1,27 @@
+diff --git a/src/main/java/dev/javaroot/antixray/ore/hook/OrePktList.java b/src/main/java/dev/javaroot/antixray/ore/hook/OrePktList.java
+index cd3a81d5f4f5890a1f473102762f4f4e68265843..c44de2bacdbe041e6b8649f5cb43a70d3330029d 100644
+--- a/src/main/java/dev/javaroot/antixray/ore/hook/OrePktList.java
++++ b/src/main/java/dev/javaroot/antixray/ore/hook/OrePktList.java
+@@ -136,6 +136,13 @@ public final class OrePktList extends PacketListenerAbstract {
+     }
+ 
+     private WorldMeta resolveWorld(Player p, Sess sess) {
++        String wName = sess != null ? sess.curWorld() : null;
++        if (wName != null) {
++            WorldMeta cached = worldMeta.get(wName);
++            if (cached != null) {
++                return cached;
++            }
++        }
+         World w = p.getWorld();
+         if (w != null) {
+             return worldMeta.computeIfAbsent(
+@@ -143,7 +150,6 @@ public final class OrePktList extends PacketListenerAbstract {
+                     k -> new WorldMeta(w.getName(), w.getEnvironment(), w.getMinHeight(), w.getMaxHeight(), w.getSeed())
+             );
+         }
+-        String wName = sess != null ? sess.curWorld() : null;
+-        return wName != null ? worldMeta.get(wName) : null;
++        return null;
+     }
+ }

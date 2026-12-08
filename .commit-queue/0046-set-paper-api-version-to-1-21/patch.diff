@@ -1,0 +1,13 @@
+diff --git a/src/main/resources/paper-plugin.yml b/src/main/resources/paper-plugin.yml
+index ca981c03e88c3061d51546a0e9fe582876332575..ec251c8deb19e8dd21e05b1d897a5266c1c953ac 100644
+--- a/src/main/resources/paper-plugin.yml
++++ b/src/main/resources/paper-plugin.yml
+@@ -1,7 +1,7 @@
+ name: AntiXray
+ version: '${version}'
+ main: dev.javaroot.antixray.AntiXray
+-api-version: '26.2'
++api-version: '1.21'
+ folia-supported: true
+ authors:
+   - javaroot

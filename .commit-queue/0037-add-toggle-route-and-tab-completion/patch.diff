@@ -1,0 +1,37 @@
+diff --git a/src/main/java/dev/javaroot/antixray/cmd/AxrCmd.java b/src/main/java/dev/javaroot/antixray/cmd/AxrCmd.java
+index fc3f3171f4ed1a517f5a40fa81bd5a328487f06a..f5f6f8f63404b1978f8784f6894aaff4e3b09dbe 100644
+--- a/src/main/java/dev/javaroot/antixray/cmd/AxrCmd.java
++++ b/src/main/java/dev/javaroot/antixray/cmd/AxrCmd.java
+@@ -55,6 +55,7 @@ public final class AxrCmd implements BasicCommand {
+ 
+         switch (args[0].toLowerCase(Locale.ROOT)) {
+             case "reload" -> adminSub.reload(snd, msg);
++            case "toggle" -> adminSub.toggle(snd, msg);
+             case "alerts" -> adminSub.alerts(snd, msg);
+             case "reset" -> adminSub.reset(snd, args, msg);
+             case "update" -> adminSub.update(snd, msg);
+@@ -73,6 +74,11 @@ public final class AxrCmd implements BasicCommand {
+         }
+ 
+         String sub = args[0].toLowerCase(Locale.ROOT);
++        if (args.length == 2 && sub.equals("stats") && (snd.hasPermission(AdminSub.PERM_STATS) || snd.hasPermission(AdminSub.PERM_ADMIN))) {
++            List<String> out = new ArrayList<>();
++            addIfMatch(out, "reset", args[1].toLowerCase(Locale.ROOT));
++            return out;
++        }
+         if (args.length == 2 && (sub.equals("check") || sub.equals("spawn") || sub.equals("reset") || sub.equals("history"))) {
+             String pfx = args[1].toLowerCase(Locale.ROOT);
+             List<String> names = new ArrayList<>();
+@@ -92,8 +98,12 @@ public final class AxrCmd implements BasicCommand {
+         List<String> out = new ArrayList<>();
+         if (snd.hasPermission(AdminSub.PERM_ADMIN)) {
+             addIfMatch(out, "reload", pfx);
++            addIfMatch(out, "toggle", pfx);
+             addIfMatch(out, "reset", pfx);
+         }
++        if (snd.hasPermission(AdminSub.PERM_STATS) || snd.hasPermission(AdminSub.PERM_ADMIN)) {
++            addIfMatch(out, "stats", pfx);
++        }
+         if (snd.hasPermission(PunSvc.PERM_ALERTS)) {
+             addIfMatch(out, "alerts", pfx);
+         }

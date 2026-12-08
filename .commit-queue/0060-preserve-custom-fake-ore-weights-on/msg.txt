@@ -1,0 +1,1 @@
+preserve custom fake ore weights on migration

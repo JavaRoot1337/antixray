@@ -1,0 +1,1 @@
+wire ore obfuscation lifecycle and reload

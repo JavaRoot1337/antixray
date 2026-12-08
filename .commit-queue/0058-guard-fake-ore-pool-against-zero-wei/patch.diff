@@ -1,0 +1,14 @@
+diff --git a/src/main/java/dev/javaroot/antixray/ore/mask/FakeGen.java b/src/main/java/dev/javaroot/antixray/ore/mask/FakeGen.java
+index 2a5411d2ab47cfecc01d41f09118c1146e88b391..69d45bebdfc46f58c846e0555b91d42305a22a70 100644
+--- a/src/main/java/dev/javaroot/antixray/ore/mask/FakeGen.java
++++ b/src/main/java/dev/javaroot/antixray/ore/mask/FakeGen.java
+@@ -131,6 +131,9 @@ public final class FakeGen {
+                 return 0;
+             }
+             CumTable tbl = env == World.Environment.NETHER ? nether : overworld;
++            if (tbl.totalWeight() <= 0) {
++                return 0;
++            }
+             return tbl.pick(h >>> 16);
+         }
+     }

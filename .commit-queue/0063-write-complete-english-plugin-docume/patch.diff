@@ -1,0 +1,90 @@
+diff --git a/README.md b/README.md
+index b6120b8eb45e3979d4372ec99d07c48e0c2dd921..834d4dd6acbcd921e8e539c56fa018b5d63daaa3 100644
+--- a/README.md
++++ b/README.md
+@@ -1,14 +1,15 @@
+ # AntiXray
+ 
+-Heuristic X-Ray detection, packet ore obfuscation (Mode 1 & Mode 2), phantom ore traps, and StorageESP/BaseFinder masking for Paper and Folia.
++Packet ore obfuscation (Mode 1 & Mode 2), heuristic X-Ray detection, phantom ore traps, and StorageESP/BaseFinder masking for Paper and Folia.
+ 
+ ## Compatibility
+ 
+ | Parameter | Value |
+ | --- | --- |
+-| Core | Folia, Paper (`folia-supported: true`, `RegionScheduler` / `AsyncScheduler`) |
+-| Java | `25+` |
++| Core | Paper, Folia (`api-version: '1.21'`, `folia-supported: true`, `1.21.11` - `26.x`) |
++| Java | `21+` |
+ | Required | `packetevents` |
++| Optional | `PlaceholderAPI`, `bStats` |
+ 
+ ## Build
+ 
+@@ -16,7 +17,12 @@ Heuristic X-Ray detection, packet ore obfuscation (Mode 1 & Mode 2), phantom ore
+ .\gradlew.bat shadowJar
+ ```
+ 
+-Output JAR: `build/libs/AntiXray-1.0.1.jar`.
++Output JAR: `build/libs/AntiXray-1.1.0.jar`.
++
++## Engine Modes
++
++- `engine-mode: 1` - replaces buried ores with `STONE` (`Y >= 0`), `DEEPSLATE` (`Y < 0`), `NETHERRACK` (Nether), or `END_STONE` (End)
++- `engine-mode: 2` - replaces buried solid blocks with weighted pseudo-random fake ores using world seed and coordinates while keeping exposed blocks untouched
+ 
+ ## Commands
+ 
+@@ -25,6 +31,8 @@ Main command: `/ax` (aliases: `/antixray`, `/axr`).
+ | Command | Action | Permission |
+ | --- | --- | --- |
+ | `/ax reload` | Reload `config.yml`, `basefinder.yml`, `message.yml` | `antixray.admin` |
++| `/ax toggle` | Toggle packet ore obfuscation at runtime | `antixray.admin` |
++| `/ax stats [reset]` | Show or reset chunk stats and avg processing time | `antixray.stats` / `antixray.admin` |
+ | `/ax alerts` | Toggle staff X-Ray alerts | `antixray.alerts` |
+ | `/ax check <player>` | Show player suspicion and trap counters | `antixray.check` |
+ | `/ax spawn <player> [ore]` | Spawn a phantom ore vein near player | `antixray.spawn` |
+@@ -36,26 +44,36 @@ Main command: `/ax` (aliases: `/antixray`, `/axr`).
+ 
+ | Permission | Purpose | Default |
+ | --- | --- | --- |
+-| `antixray.admin` | Admin commands and reset | op |
++| `antixray.admin` | Admin commands, toggle, reset | op |
++| `antixray.stats` | View `/ax stats` | op |
+ | `antixray.alerts` | Receive and toggle alerts | op |
+ | `antixray.check` | Run `/ax check` and `/ax history` | op |
+ | `antixray.spawn` | Run `/ax spawn` | op |
+-| `antixray.bypass` | Bypass X-Ray checks | false |
++| `antixray.bypass` | Bypass ore obfuscation and X-Ray checks | false |
+ | `antixray.storage.bypass` | Bypass StorageESP/BaseFinder masking | false |
+ | `antixray.storage.view` | Spectator bypass for hidden storages | op |
+ | `antixray.update` | Update notifications and `/ax update` | op |
+ 
++## Placeholders
++
++Requires `PlaceholderAPI`:
++
++- `%antixray_hidden%` - total hidden ore blocks
++- `%antixray_ms%` - average chunk processing time in ms
++- `%antixray_chunks%` - total masked chunks
++- `%antixray_mode%` - active `engine-mode` (`1` or `2`)
++
+ ## Configuration
+ 
+-- `config.yml` - ore obfuscation (`ore-hide` engine mode 1/2, chunk radius limit, explosion reveal cooldown, world whitelist/blacklist, Y bounds), suspicion heuristics (`sharp-turn-to-ore`, `rapid-consecutive-veins`, `ore-ratio-window`, `darkness-mining`, `reaction-to-ore`), decay, cave filter, phantom traps, punishments, per-world ore limits, SQLite `data.db`
++- `config.yml` - `ore-hide` (engine mode, radius limit, explosion cooldown, Y bounds, world whitelist/blacklist, fake ore weights), heuristics, phantom traps, punishments, `metrics`
+ - `basefinder.yml` - packet-level hiding of buried containers and spawners; see [BaseFinder module](basefinder.md)
+-- `message.yml` - alert templates and command output
++- `message.yml` - alert templates and command output (`&` / `&#FFFFFF`, `%var%` placeholders)
+ 
+ ## Performance
+ 
+ - Precomputed per-`ClientVersion` block state lookup arrays and `Material` ordinal flags avoid hot-loop allocations
+-- Chunk processing radius (`max-radius`) limits Mode 2 fake ore work around active player chunks
+-- Chunk cache (`OreCache`) tracks masked chunks and clears entries on chunk unload and player disconnect
+-- Lock-free nanosecond timing (`OreStats`) measures average chunk masking time in ms via `/ax stats`
++- Chunk processing radius (`max-radius`) limits masking work around active player chunks
++- Chunk cache (`OreCache`) tracks masked chunks and clears entries on chunk unload, world teleport, and player quit
++- Lock-free nanosecond timing (`OreStats`) tracks average chunk masking time in ms via `/ax stats`
+ 
+ [Changelog](CHANGELOG.md) · [Русская документация](READMERU.md)

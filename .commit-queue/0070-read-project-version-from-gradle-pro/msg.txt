@@ -1,0 +1,1 @@
+read project version from gradle properties

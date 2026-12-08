@@ -1,0 +1,73 @@
+diff --git a/src/main/java/dev/javaroot/antixray/AntiXray.java b/src/main/java/dev/javaroot/antixray/AntiXray.java
+index 1614be35f3fb8f90623dd9d38335e8cb654629b6..21418dce7d88ee9754726abd91e95ca198df86f2 100644
+--- a/src/main/java/dev/javaroot/antixray/AntiXray.java
++++ b/src/main/java/dev/javaroot/antixray/AntiXray.java
+@@ -9,6 +9,8 @@ import dev.javaroot.antixray.db.DetRepo;
+ import dev.javaroot.antixray.det.Decay;
+ import dev.javaroot.antixray.det.SusEng;
+ import dev.javaroot.antixray.det.list.BreakList;
++import dev.javaroot.antixray.hook.BStatsHook;
++import dev.javaroot.antixray.hook.PapiHook;
+ import dev.javaroot.antixray.ore.OreStats;
+ import dev.javaroot.antixray.ore.hook.OrePktList;
+ import dev.javaroot.antixray.ore.list.OreRevealList;
+@@ -56,6 +58,8 @@ public final class AntiXray extends JavaPlugin {
+     private FakeGen fakeGen;
+     private OreCache oreCache;
+     private OreStats oreStats;
++    private BStatsHook bStatsHook;
++    private Runnable papiUnregister;
+     private UpdSvc updSvc;
+ 
+     @Override
+@@ -128,9 +132,21 @@ public final class AntiXray extends JavaPlugin {
+ 
+         this.decay.start();
+         this.updSvc.start();
++        this.bStatsHook = new BStatsHook();
++        this.bStatsHook.start(this, () -> cfg, oreStats);
++        if (pm.isPluginEnabled("PlaceholderAPI")) {
++            registerPapi();
++        }
+         getLogger().info("AntiXray включён");
+     }
+ 
++    private void registerPapi() {
++        PapiHook hook = new PapiHook(this, () -> cfg, oreStats);
++        if (hook.register()) {
++            this.papiUnregister = hook::unregister;
++        }
++    }
++
+     public synchronized void reloadConfigs() {
+         this.cfg = Cfg.load(this);
+         this.msg = Msg.load(this);
+@@ -173,6 +189,13 @@ public final class AntiXray extends JavaPlugin {
+         if (oreCache != null) {
+             oreCache.clearAll();
+         }
++        if (papiUnregister != null) {
++            papiUnregister.run();
++            papiUnregister = null;
++        }
++        if (bStatsHook != null) {
++            bStatsHook.shutdown();
++        }
+         if (trapMgr != null) {
+             trapMgr.clearAll(false);
+         }
+diff --git a/src/main/resources/paper-plugin.yml b/src/main/resources/paper-plugin.yml
+index ec251c8deb19e8dd21e05b1d897a5266c1c953ac..c15c666a82b0237773d451ca7160dbaa0bb600b6 100644
+--- a/src/main/resources/paper-plugin.yml
++++ b/src/main/resources/paper-plugin.yml
+@@ -11,6 +11,10 @@ dependencies:
+       load: BEFORE
+       required: true
+       join-classpath: true
++    PlaceholderAPI:
++      load: BEFORE
++      required: false
++      join-classpath: true
+ permissions:
+   antixray.admin:
+     default: op

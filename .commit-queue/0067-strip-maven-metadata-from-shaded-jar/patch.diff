@@ -1,0 +1,13 @@
+diff --git a/build.gradle.kts b/build.gradle.kts
+index 08e8924aac75731dda0905c71e984e4f533e7506..b3970f9a1a18861b124d340126b238ba4c4ad9ca 100644
+--- a/build.gradle.kts
++++ b/build.gradle.kts
+@@ -61,7 +61,7 @@ tasks {
+     shadowJar {
+         archiveClassifier.set("")
+         relocate("org.bstats", "dev.javaroot.antixray.libs.bstats")
+-        exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA")
++        exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "META-INF/maven/**")
+     }
+ 
+     test {

@@ -1,0 +1,19 @@
+diff --git a/src/main/java/dev/javaroot/antixray/ore/mask/OreBlocks.java b/src/main/java/dev/javaroot/antixray/ore/mask/OreBlocks.java
+index 9632d05a53c92b20d165a6e0220971578b1e9ae4..41d8e2ffc070dff2da556553b5ec4e3f30b893ec 100644
+--- a/src/main/java/dev/javaroot/antixray/ore/mask/OreBlocks.java
++++ b/src/main/java/dev/javaroot/antixray/ore/mask/OreBlocks.java
+@@ -1,5 +1,6 @@
+ package dev.javaroot.antixray.ore.mask;
+ 
++import dev.javaroot.antixray.plat.ver.McAdapter;
+ import org.bukkit.Material;
+ 
+ import java.util.Collections;
+@@ -57,6 +58,7 @@ public final class OreBlocks {
+     private static Set<Material> combineAll() {
+         EnumSet<Material> set = EnumSet.copyOf(OVERWORLD);
+         set.addAll(NETHER);
++        McAdapter.addIfPresent(set, "RAW_IRON_BLOCK", "RAW_COPPER_BLOCK", "RAW_GOLD_BLOCK", "GILDED_BLACKSTONE");
+         return Collections.unmodifiableSet(set);
+     }
+ }
