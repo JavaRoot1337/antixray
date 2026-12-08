@@ -23,10 +23,9 @@ jobs:
           fetch-depth: 1
 
       - name: Apply next queued commit
+        id: apply
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-          PREV_REPO: "ELO-ReallyWorld"
-          PREV_BRANCH: "main"
         run: |
           set -euo pipefail
 
@@ -41,21 +40,11 @@ jobs:
             exit 0
           fi
 
-          if [ -n "${PREV_REPO:-}" ]; then
-            TMP_PREV=$(mktemp -d)
-            trap 'rm -rf -- "${TMP_PREV}"' EXIT
-            git clone --quiet --depth=1 --filter=blob:none --no-checkout --branch "${PREV_BRANCH}" "https://github.com/JavaRoot1337/${PREV_REPO}.git" "${TMP_PREV}"
-            PREV_PENDING=$(git -C "${TMP_PREV}" ls-tree --name-only -d HEAD .commit-queue/ | grep -E '^\.commit-queue/[^.]' || true)
-            if [ -n "${PREV_PENDING}" ]; then
-              echo "Previous repo ${PREV_REPO} (${PREV_BRANCH}) still has queued commits, waiting."
-              exit 0
-            fi
-          fi
-
           git config user.name "JavaRoot"
           git config user.email "timvova2009@mail.ru"
 
           COMMITTED=0
+          RELEASE_TAG=""
           while true; do
             NEXT_DIR=$(find .commit-queue -mindepth 1 -maxdepth 1 -type d ! -name '.*' | LC_ALL=C sort | head -n 1 || true)
             if [ -z "${NEXT_DIR}" ]; then
@@ -87,6 +76,13 @@ jobs:
             if [ -z "${COMMIT_MSG}" ]; then
               echo "Empty commit message in ${NEXT_DIR}/msg.txt" >&2
               exit 1
+            fi
+
+            if [ -s "${NEXT_DIR}/tag.txt" ]; then
+              RELEASE_TAG=$(sed '/^[[:space:]]*$/d' "${NEXT_DIR}/tag.txt" | head -n 1 | tr -d '\r')
+            fi
+            if [ -s "${NEXT_DIR}/release_notes.txt" ]; then
+              cp "${NEXT_DIR}/release_notes.txt" "${RUNNER_TEMP}/release_notes.txt"
             fi
 
             if [ -s "${NEXT_DIR}/patch.diff" ]; then
@@ -126,4 +122,39 @@ jobs:
 
           if [ "${COMMITTED}" -gt 0 ]; then
             git push origin "HEAD:${DEFAULT_BRANCH}"
+            if [ -n "${RELEASE_TAG}" ]; then
+              git tag -a "${RELEASE_TAG}" -m "AntiXray ${RELEASE_TAG}"
+              git push origin "${RELEASE_TAG}"
+              echo "release_tag=${RELEASE_TAG}" >> "${GITHUB_OUTPUT}"
+            fi
+          fi
+
+      - name: Setup Java 21 for release
+        if: steps.apply.outputs.release_tag != ''
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Gradle for release
+        if: steps.apply.outputs.release_tag != ''
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build release JAR and publish GitHub Release
+        if: steps.apply.outputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.apply.outputs.release_tag }}
+        run: |
+          set -euo pipefail
+          ./gradlew shadowJar
+          JAR_PATH=$(find build/libs -maxdepth 1 -name 'AntiXray-*.jar' ! -name '*-thin.jar' | head -n 1)
+          if [ -z "${JAR_PATH}" ]; then
+            echo "Built JAR not found" >&2
+            exit 1
+          fi
+          if [ -s "${RUNNER_TEMP}/release_notes.txt" ]; then
+            gh release create "${RELEASE_TAG}" "${JAR_PATH}" --title "AntiXray ${RELEASE_TAG}" --notes-file "${RUNNER_TEMP}/release_notes.txt"
+          else
+            gh release create "${RELEASE_TAG}" "${JAR_PATH}" --title "AntiXray ${RELEASE_TAG}" --generate-notes
           fi
