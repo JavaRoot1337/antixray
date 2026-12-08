@@ -22,10 +22,24 @@ public record OreCfg(
         int maxY,
         boolean ignoreSpectator,
         long fakeSeedSalt,
+        WorldMode worldMode,
         Set<String> worlds,
         Set<Material> hiddenOres,
         Map<Material, Integer> fakeWeights
 ) {
+    public enum WorldMode {
+        WHITELIST,
+        BLACKLIST
+    }
+
+    public boolean isWorldEnabled(String wName) {
+        if (wName == null || wName.isBlank()) {
+            return false;
+        }
+        boolean listed = worlds.contains(wName.trim().toLowerCase(Locale.ROOT));
+        return worldMode == WorldMode.WHITELIST ? listed : !listed;
+    }
+
     public static OreCfg load(FileConfiguration raw, Logger log) {
         if (raw == null) {
             return defaults();
@@ -69,6 +83,7 @@ public record OreCfg(
         }
         boolean ignoreSpec = sec.getBoolean("ignore-spectator", false);
         long salt = sec.getLong("fake-seed-salt", 0x9E3779B97F4A7C15L);
+        WorldMode wMode = parseWorldMode(sec.getString("world-mode", "WHITELIST"), log);
 
         Set<String> worldSet = new HashSet<>();
         for (String w : sec.getStringList("worlds")) {
@@ -97,6 +112,7 @@ public record OreCfg(
                 maxY,
                 ignoreSpec,
                 salt,
+                wMode,
                 Collections.unmodifiableSet(worldSet),
                 ores,
                 weights
@@ -113,10 +129,25 @@ public record OreCfg(
                 319,
                 false,
                 0x9E3779B97F4A7C15L,
+                WorldMode.WHITELIST,
                 Set.of("world", "world_nether"),
                 defaultOres(),
                 defaultWeights()
         );
+    }
+
+    private static WorldMode parseWorldMode(String raw, Logger log) {
+        if (raw == null || raw.isBlank()) {
+            return WorldMode.WHITELIST;
+        }
+        try {
+            return WorldMode.valueOf(raw.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException ex) {
+            if (log != null) {
+                log.warning("Неизвестный ore-hide.world-mode '" + raw + "', используется WHITELIST");
+            }
+            return WorldMode.WHITELIST;
+        }
     }
 
     private static Map<Material, Integer> parseWeights(ConfigurationSection sec, Logger log) {
