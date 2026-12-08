@@ -1,1 +1,0 @@
-wire ore hide config and height checks
