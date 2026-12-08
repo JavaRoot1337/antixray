@@ -1,1 +1,0 @@
-validate ore hide config section
