@@ -47,7 +47,7 @@ Main command: `/ax` (aliases: `/antixray`, `/axr`).
 
 ## Configuration
 
-- `config.yml` - suspicion heuristics (`sharp-turn-to-ore`, `rapid-consecutive-veins`, `ore-ratio-window`, `darkness-mining`, `reaction-to-ore`), decay, cave filter, phantom traps, punishments, per-world ore limits, SQLite `data.db`
+- `config.yml` - ore obfuscation (`ore-hide` world whitelist/blacklist, Y bounds), suspicion heuristics (`sharp-turn-to-ore`, `rapid-consecutive-veins`, `ore-ratio-window`, `darkness-mining`, `reaction-to-ore`), decay, cave filter, phantom traps, punishments, per-world ore limits, SQLite `data.db`
 - `basefinder.yml` - packet-level hiding of buried containers and spawners; see [BaseFinder module](basefinder.md)
 - `message.yml` - alert templates and command output
 

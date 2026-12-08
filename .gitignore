@@ -15,6 +15,10 @@ bin/
 src/test/
 test/
 tests/
+logs/
+*.db
+*.db-wal
+*.db-shm
 .ai-context.md
 
 # git and github automation
