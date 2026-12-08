@@ -1,1 +1,0 @@
-add ore hide config record
