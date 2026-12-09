@@ -1,1 +1,0 @@
-add default ore hide config section
