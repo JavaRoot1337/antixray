@@ -7,6 +7,7 @@ import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 import dev.javaroot.antixray.ore.cfg.OreCfg;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.World;
 
 import java.util.HashSet;
 import java.util.Locale;
@@ -108,7 +109,9 @@ public final class OrePal {
 
         int stoneId = defaultId(ver, StateTypes.STONE);
         int deepslateId = defaultId(ver, StateTypes.DEEPSLATE);
-        return new Table(ver, oreIds, occIds, stoneId, deepslateId);
+        int netherId = defaultId(ver, StateTypes.NETHERRACK);
+        int endId = defaultId(ver, StateTypes.END_STONE);
+        return new Table(ver, oreIds, occIds, stoneId, deepslateId, netherId, endId);
     }
 
     private static int defaultId(ClientVersion ver, StateType type) {
@@ -122,13 +125,25 @@ public final class OrePal {
         private final boolean[] occIds;
         private final int stoneId;
         private final int deepslateId;
+        private final int netherrackId;
+        private final int endStoneId;
 
-        private Table(ClientVersion ver, boolean[] oreIds, boolean[] occIds, int stoneId, int deepslateId) {
+        private Table(
+                ClientVersion ver,
+                boolean[] oreIds,
+                boolean[] occIds,
+                int stoneId,
+                int deepslateId,
+                int netherrackId,
+                int endStoneId
+        ) {
             this.ver = ver;
             this.oreIds = oreIds;
             this.occIds = occIds;
             this.stoneId = stoneId;
             this.deepslateId = deepslateId;
+            this.netherrackId = netherrackId;
+            this.endStoneId = endStoneId;
         }
 
         public ClientVersion version() {
@@ -151,8 +166,26 @@ public final class OrePal {
             return deepslateId;
         }
 
+        public int netherrackId() {
+            return netherrackId;
+        }
+
+        public int endStoneId() {
+            return endStoneId;
+        }
+
         public int replacementId(int y) {
             return y >= 0 ? stoneId : deepslateId;
+        }
+
+        public int replacementId(World.Environment env, int y) {
+            if (env == World.Environment.NETHER) {
+                return netherrackId;
+            }
+            if (env == World.Environment.THE_END) {
+                return endStoneId;
+            }
+            return replacementId(y);
         }
 
         public int stateId(Material mat) {
