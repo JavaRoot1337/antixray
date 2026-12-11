@@ -1,12 +1,12 @@
 # AntiXray
 
-Heuristic X-Ray detection with packet phantom ore traps and StorageESP/BaseFinder masking for Folia `26.2+`.
+Heuristic X-Ray detection, packet ore obfuscation (Mode 1 & Mode 2), phantom ore traps, and StorageESP/BaseFinder masking for Paper and Folia.
 
 ## Compatibility
 
 | Parameter | Value |
 | --- | --- |
-| Core | Folia, Paper (`api-version: '26.2'`, `folia-supported: true`) |
+| Core | Folia, Paper (`folia-supported: true`, `RegionScheduler` / `AsyncScheduler`) |
 | Java | `25+` |
 | Required | `packetevents` |
 
