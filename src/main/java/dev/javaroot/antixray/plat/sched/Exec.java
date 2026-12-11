@@ -75,6 +75,15 @@ public final class Exec {
         }
     }
 
+    public void runRegionOwned(World w, int cx, int cz, Runnable task) {
+        if (!plug.isEnabled() || w == null) return;
+        if (Bukkit.isOwnedByCurrentRegion(w, cx, cz)) {
+            task.run();
+        } else {
+            runRegion(w, cx, cz, task);
+        }
+    }
+
     public void runGlobal(Runnable task) {
         if (!plug.isEnabled()) return;
         try {
