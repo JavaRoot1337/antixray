@@ -2,6 +2,8 @@ package dev.javaroot.antixray.ore.mask;
 
 import com.github.retrooper.packetevents.protocol.world.chunk.BaseChunk;
 import com.github.retrooper.packetevents.protocol.world.chunk.Column;
+import com.github.retrooper.packetevents.protocol.world.chunk.impl.v_1_18.Chunk_v1_18;
+import com.github.retrooper.packetevents.protocol.world.chunk.palette.DataPalette;
 import dev.javaroot.antixray.ore.cfg.OreCfg;
 import org.bukkit.World;
 
@@ -61,7 +63,7 @@ public final class OreMask {
 
         for (int secIdx = minSec; secIdx <= maxSec; secIdx++) {
             BaseChunk sec = secs[secIdx];
-            if (sec == null || sec.isEmpty()) {
+            if (isSkippable(sec, pal, false)) {
                 continue;
             }
             BaseChunk belowSec = secIdx > 0 ? secs[secIdx - 1] : null;
@@ -123,7 +125,7 @@ public final class OreMask {
 
         for (int secIdx = minSec; secIdx <= maxSec; secIdx++) {
             BaseChunk sec = secs[secIdx];
-            if (sec == null || sec.isEmpty()) {
+            if (isSkippable(sec, pal, true)) {
                 continue;
             }
             BaseChunk belowSec = secIdx > 0 ? secs[secIdx - 1] : null;
@@ -185,5 +187,20 @@ public final class OreMask {
                 ? sec.getBlockId(lx, ly + 1, lz)
                 : (aboveSec != null ? aboveSec.getBlockId(lx, 0, lz) : 0);
         return !pal.isOpen(aboveId);
+    }
+
+    private static boolean isSkippable(BaseChunk sec, OrePal.Table pal, boolean mode2) {
+        if (sec == null) {
+            return true;
+        }
+        if (sec instanceof Chunk_v1_18 c) {
+            DataPalette dp = c.getChunkData();
+            if (dp != null && dp.storage == null && dp.palette != null) {
+                int id = dp.palette.idToState(0);
+                return pal.isOpen(id) || (!mode2 && !pal.isOre(id));
+            }
+            return false;
+        }
+        return sec.isEmpty();
     }
 }
