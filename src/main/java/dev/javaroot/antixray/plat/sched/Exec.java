@@ -14,10 +14,25 @@ import java.util.concurrent.TimeUnit;
 
 public final class Exec {
 
+    private static final boolean FOLIA = detectFolia();
+
     private final Plugin plug;
 
     public Exec(Plugin plug) {
         this.plug = plug;
+    }
+
+    public static boolean isFolia() {
+        return FOLIA;
+    }
+
+    private static boolean detectFolia() {
+        try {
+            Class.forName("io.papermc.paper.threadedregions.RegionizedServer");
+            return true;
+        } catch (ClassNotFoundException ignored) {
+            return false;
+        }
     }
 
     public void runEntity(Entity ent, Runnable task) {
