@@ -1,5 +1,9 @@
 package dev.javaroot.antixray.ore.list;
 
+import com.github.retrooper.packetevents.PacketEvents;
+import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState;
+import com.github.retrooper.packetevents.util.Vector3i;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerBlockChange;
 import dev.javaroot.antixray.cfg.Cfg;
 import dev.javaroot.antixray.ore.cfg.OreCfg;
 import dev.javaroot.antixray.plat.sched.Exec;
@@ -99,28 +103,42 @@ public final class OreRevealList implements Listener {
                     return;
                 }
                 Block nb = w.getBlockAt(nx, ny, nz);
-                if (!cfg.hiddenOres().contains(nb.getType())) {
+                if (!cfg.hiddenOres().contains(nb.getType()) && cfg.engineMode() != 2) {
                     return;
                 }
-                BlockData data = nb.getBlockData();
-                Location loc = nb.getLocation();
-                int ncx = nx >> 4;
-                int ncz = nz >> 4;
-                for (Sess s : sessList.all()) {
-                    if (!wName.equals(s.curWorld())) {
-                        continue;
+                sendRealBlock(w, nb, cfg.maxRadius());
+            });
+        }
+    }
+
+    private void sendRealBlock(World w, Block nb, int maxRadius) {
+        BlockData data = nb.getBlockData();
+        Location loc = nb.getLocation();
+        WrappedBlockState state = WrappedBlockState.getByString(data.getAsString());
+        Vector3i vec = new Vector3i(nb.getX(), nb.getY(), nb.getZ());
+        int ncx = nb.getX() >> 4;
+        int ncz = nb.getZ() >> 4;
+        String wName = w.getName();
+
+        for (Sess s : sessList.all()) {
+            if (!wName.equals(s.curWorld())) {
+                continue;
+            }
+            Player p = Bukkit.getPlayer(s.uuid());
+            if (p == null || !p.isOnline()) {
+                continue;
+            }
+            exec.runEntity(p, () -> {
+                if (!p.isOnline() || !p.getWorld().equals(w)) {
+                    return;
+                }
+                if (Math.abs((p.getLocation().getBlockX() >> 4) - ncx) <= maxRadius
+                        && Math.abs((p.getLocation().getBlockZ() >> 4) - ncz) <= maxRadius) {
+                    if (state != null) {
+                        PacketEvents.getAPI().getPlayerManager().sendPacket(p, new WrapperPlayServerBlockChange(vec, state.getGlobalId()));
+                    } else {
+                        p.sendBlockChange(loc, data);
                     }
-                    Player p = Bukkit.getPlayer(s.uuid());
-                    if (p == null || !p.isOnline()) {
-                        continue;
-                    }
-                    exec.runEntity(p, () -> {
-                        if (p.isOnline() && p.getWorld().equals(w)
-                                && Math.abs((p.getLocation().getBlockX() >> 4) - ncx) <= cfg.maxRadius()
-                                && Math.abs((p.getLocation().getBlockZ() >> 4) - ncz) <= cfg.maxRadius()) {
-                            p.sendBlockChange(loc, data);
-                        }
-                    });
                 }
             });
         }
