@@ -41,6 +41,12 @@ public final class PktHook {
         );
     }
 
+    public void addListener(PacketListenerCommon list) {
+        if (list != null) {
+            reg.add(PacketEvents.getAPI().getEventManager().registerListener(list));
+        }
+    }
+
     public void register() {
         var em = PacketEvents.getAPI().getEventManager();
         for (PacketListenerCommon list : lists) {
