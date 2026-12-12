@@ -16,7 +16,10 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
 
+import java.util.List;
 import java.util.function.Supplier;
 
 public final class OreRevealList implements Listener {
@@ -47,6 +50,33 @@ public final class OreRevealList implements Listener {
             return;
         }
         revealNeighbors(w, b.getX(), y, b.getZ(), cfg);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onEntityExplode(EntityExplodeEvent e) {
+        OreCfg cfg = cfgSup.get().ore();
+        World w = e.getLocation().getWorld();
+        if (cfg.enabled() && w != null && cfg.isWorldEnabled(w.getName())) {
+            revealExploded(w, e.blockList(), cfg);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBlockExplode(BlockExplodeEvent e) {
+        OreCfg cfg = cfgSup.get().ore();
+        World w = e.getBlock().getWorld();
+        if (cfg.enabled() && cfg.isWorldEnabled(w.getName())) {
+            revealExploded(w, e.blockList(), cfg);
+        }
+    }
+
+    private void revealExploded(World w, List<Block> blocks, OreCfg cfg) {
+        for (Block b : blocks) {
+            int y = b.getY();
+            if (y >= cfg.minY() - 1 && y <= cfg.maxY() + 1) {
+                revealNeighbors(w, b.getX(), y, b.getZ(), cfg);
+            }
+        }
     }
 
     public static int[][] neighborOffsets() {
