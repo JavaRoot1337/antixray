@@ -19,6 +19,8 @@ public final class OrePal {
 
     private volatile Set<StateType> oreTypes;
     private volatile Set<StateType> occTypes;
+    private volatile boolean[] matOreFlags = new boolean[Material.values().length];
+    private volatile boolean[] matOccFlags = new boolean[Material.values().length];
     private final Map<ClientVersion, Table> tables = new ConcurrentHashMap<>();
 
     public OrePal(OreCfg cfg) {
@@ -28,7 +30,26 @@ public final class OrePal {
     public void reload(OreCfg cfg) {
         this.oreTypes = resolveTypes(cfg.hiddenOres());
         this.occTypes = collectOcc();
+        Material[] vals = Material.values();
+        boolean[] ores = new boolean[vals.length];
+        boolean[] occ = new boolean[vals.length];
+        boolean hasServer = Bukkit.getServer() != null;
+        for (Material mat : vals) {
+            int idx = mat.ordinal();
+            ores[idx] = cfg.hiddenOres().contains(mat);
+            occ[idx] = !mat.isLegacy() && (!hasServer || (mat.isBlock() && mat.isOccluding()));
+        }
+        this.matOreFlags = ores;
+        this.matOccFlags = occ;
         this.tables.clear();
+    }
+
+    public boolean isOreMat(Material mat) {
+        return mat != null && matOreFlags[mat.ordinal()];
+    }
+
+    public boolean isOccMat(Material mat) {
+        return mat != null && matOccFlags[mat.ordinal()];
     }
 
     public Table table(ClientVersion ver) {
