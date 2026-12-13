@@ -47,8 +47,15 @@ Main command: `/ax` (aliases: `/antixray`, `/axr`).
 
 ## Configuration
 
-- `config.yml` - ore obfuscation (`ore-hide` world whitelist/blacklist, Y bounds), suspicion heuristics (`sharp-turn-to-ore`, `rapid-consecutive-veins`, `ore-ratio-window`, `darkness-mining`, `reaction-to-ore`), decay, cave filter, phantom traps, punishments, per-world ore limits, SQLite `data.db`
+- `config.yml` - ore obfuscation (`ore-hide` engine mode 1/2, chunk radius limit, explosion reveal cooldown, world whitelist/blacklist, Y bounds), suspicion heuristics (`sharp-turn-to-ore`, `rapid-consecutive-veins`, `ore-ratio-window`, `darkness-mining`, `reaction-to-ore`), decay, cave filter, phantom traps, punishments, per-world ore limits, SQLite `data.db`
 - `basefinder.yml` - packet-level hiding of buried containers and spawners; see [BaseFinder module](basefinder.md)
 - `message.yml` - alert templates and command output
+
+## Performance
+
+- Precomputed per-`ClientVersion` block state lookup arrays and `Material` ordinal flags avoid hot-loop allocations
+- Chunk processing radius (`max-radius`) limits Mode 2 fake ore work around active player chunks
+- Chunk cache (`OreCache`) tracks masked chunks and clears entries on chunk unload and player disconnect
+- Lock-free nanosecond timing (`OreStats`) measures average chunk masking time in ms via `/ax stats`
 
 [Changelog](CHANGELOG.md) · [Русская документация](READMERU.md)
