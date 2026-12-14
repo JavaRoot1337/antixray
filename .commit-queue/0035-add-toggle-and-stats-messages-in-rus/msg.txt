@@ -1,1 +1,0 @@
-add toggle and stats messages in russian
